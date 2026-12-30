@@ -8,7 +8,9 @@ import {
 } from 'framer-motion';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { NavSectionId } from '../data/portfolio';
+import type { BackgroundAudioState } from '../hooks/useBackgroundAudio';
 import type { Theme, ThemeToggleOrigin } from '../hooks/useTheme';
+import { AudioControl } from './AudioControl';
 import {
   IconApertureAbout,
   IconHorizonResearch,
@@ -45,6 +47,7 @@ interface LiquidGlassNavProps {
   onToggleTheme: (origin?: ThemeToggleOrigin) => void;
   showStars: boolean;
   onToggleStars: () => void;
+  audio: BackgroundAudioState;
 }
 
 interface TabRect {
@@ -97,10 +100,10 @@ function getLabelColor(
 
 /**
  * Minimalist Apple iOS Camera-inspired draggable Liquid Glass pill bar.
- * Features draggable/swipeable lens capsule, velocity stretch, GPU-cached
- * blur-to-sharp optical focus, and approaching/settled/leaving label colors.
- * Renders stacked icon-above-label equal-width tabs on mobile so all 6 tabs
- * align symmetrically with zero clipping down to 320px viewports.
+ *
+ * Uses offsetLeft/offsetWidth (relative to trackRef) instead of getBoundingClientRect()
+ * so the floating liquid-glass capsule ALWAYS aligns dead-center behind every tab icon
+ * regardless of parent CSS transforms, animations, or mobile viewport zoom.
  */
 function LiquidGlassPillTrack({
   activeTab,
@@ -151,7 +154,7 @@ function LiquidGlassPillTrack({
   const scaleX = useTransform(
     xVel,
     [-850, 0, 850],
-    prefersReduced ? [1, 1, 1] : compact ? [1.09, 1, 1.09] : [1.13, 1, 1.13],
+    prefersReduced ? [1, 1, 1] : compact ? [1.08, 1, 1.08] : [1.13, 1, 1.13],
   );
   const scaleY = useTransform(
     xVel,
@@ -250,18 +253,19 @@ function LiquidGlassPillTrack({
     [applyOpticalFocus, prefersReduced, rawW, rawX, springW, springX],
   );
 
+  // Measure using offsetLeft/offsetWidth so measurements are 100% immune to CSS transform: scale()
   const measure = useCallback(
     (snap = false) => {
       const container = trackRef.current;
       if (!container) return;
-      const baseLeft = container.getBoundingClientRect().left;
       const next: TabRect[] = [];
       container.querySelectorAll<HTMLButtonElement>('[data-tab-id]').forEach((btn) => {
         const id = btn.dataset.tabId as PrimaryTabId | undefined;
         if (!id) return;
-        const r = btn.getBoundingClientRect();
-        const x = r.left - baseLeft;
-        next.push({ id, x, w: r.width, cx: x + r.width * 0.5 });
+        const x = btn.offsetLeft;
+        const w = btn.offsetWidth;
+        if (w <= 0) return;
+        next.push({ id, x, w, cx: x + w * 0.5 });
       });
       if (next.length === 0) return;
       rectsRef.current = next;
@@ -371,11 +375,12 @@ function LiquidGlassPillTrack({
 
     const first = rects[0];
     const last = rects[rects.length - 1];
-    const baseLeft = container.getBoundingClientRect().left;
+    const bounds = container.getBoundingClientRect();
+    const scaleFactor = bounds.width > 0 ? container.offsetWidth / bounds.width : 1;
     const curW = rawW.get() || first.w;
     const minX = first.x;
     const maxX = last.x + last.w - curW;
-    const desired = event.clientX - baseLeft - curW * 0.5;
+    const desired = (event.clientX - bounds.left) * scaleFactor - curW * 0.5;
     const nextX = rubberBand(desired, minX, maxX);
 
     rawX.set(nextX);
@@ -574,6 +579,7 @@ export function LiquidGlassNav({
   onToggleTheme,
   showStars,
   onToggleStars,
+  audio,
 }: LiquidGlassNavProps) {
   const prefersReduced = useReducedMotion();
 
@@ -583,9 +589,9 @@ export function LiquidGlassNav({
       <div className="pointer-events-none fixed inset-x-0 bottom-5 z-40 hidden justify-center px-4 md:flex">
         <motion.nav
           aria-label="Primary navigation"
-          initial={prefersReduced ? false : { opacity: 0, y: 22, scale: 0.96 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.54, delay: 0.16, ease: APPLE_EASE }}
+          initial={prefersReduced ? false : { opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.14, ease: APPLE_EASE }}
           className="ios-liquid-track pointer-events-auto relative flex items-center rounded-full p-1.5"
         >
           <span className="lens-refract-ring" aria-hidden="true" />
@@ -601,9 +607,10 @@ export function LiquidGlassNav({
             className="mx-2 h-5 w-px bg-[var(--border-subtle)]"
           />
 
-          {/* Theme Toggle + Constellation Sky Menu */}
+          {/* Theme Toggle -> Sound Control (immediately right of Theme) -> Celestial Sky Menu */}
           <div className="relative z-10 flex items-center gap-1.5 pr-0.5">
             <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+            <AudioControl audio={audio} placement="bottom" />
             <SkyMenuControl
               theme={theme}
               onToggleTheme={onToggleTheme}
@@ -638,6 +645,7 @@ export function LiquidGlassNav({
           className="pointer-events-auto flex items-center gap-1.5"
         >
           <ThemeToggle theme={theme} onToggle={onToggleTheme} className="h-9 w-9" />
+          <AudioControl audio={audio} placement="top" className="h-9 w-9" />
           <SkyMenuControl
             theme={theme}
             onToggleTheme={onToggleTheme}
@@ -653,9 +661,9 @@ export function LiquidGlassNav({
       <div className="mobile-nav-safe pointer-events-none fixed inset-x-0 z-40 flex justify-center px-2.5 md:hidden">
         <motion.nav
           aria-label="Mobile navigation"
-          initial={prefersReduced ? false : { opacity: 0, y: 22, scale: 0.96 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.5, delay: 0.14, ease: APPLE_EASE }}
+          initial={prefersReduced ? false : { opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.48, delay: 0.12, ease: APPLE_EASE }}
           className="ios-liquid-track pointer-events-auto relative flex w-full max-w-[420px] items-center rounded-[24px] p-1"
         >
           <span className="lens-refract-ring" aria-hidden="true" />

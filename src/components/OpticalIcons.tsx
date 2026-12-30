@@ -49,8 +49,10 @@ export function IconHorizonResearch(props: OpticalIconProps) {
 export function IconPrismExperience(props: OpticalIconProps) {
   return (
     <svg {...BASE} {...props}>
-      <path d="M12 4L4.2 18.5h15.6L12 4z" />
-      <path d="M2 13.5l6.6-2M15.4 11.5L22 9.2M16.2 13.2L22 13.6M17 15L21.6 18" strokeOpacity="0.72" />
+      <g transform="translate(0 0.7)">
+        <path d="M12 4L4.2 18.5h15.6L12 4z" />
+        <path d="M2 13.5l6.6-2M15.4 11.5L22 9.2M16.2 13.2L22 13.6M17 15L21.6 18" strokeOpacity="0.72" />
+      </g>
     </svg>
   );
 }
@@ -247,9 +249,11 @@ export function IconContactGitHub(props: OpticalIconProps) {
 export function IconAudioHigh(props: OpticalIconProps) {
   return (
     <svg {...BASE} {...props}>
-      <path d="M11 5.5L6.5 9.2H3.8v5.6h2.7L11 18.5V5.5z" />
-      <path d="M14.8 9.1a4.2 4.2 0 0 1 0 5.8" strokeOpacity="0.88" />
-      <path d="M17.8 6.4a8 8 0 0 1 0 11.2" strokeOpacity="0.58" />
+      <g transform="translate(1.1 0)">
+        <path d="M11 5.5L6.5 9.2H3.8v5.6h2.7L11 18.5V5.5z" />
+        <path d="M14.8 9.1a4.2 4.2 0 0 1 0 5.8" strokeOpacity="0.88" />
+        <path d="M17.8 6.4a8 8 0 0 1 0 11.2" strokeOpacity="0.58" />
+      </g>
     </svg>
   );
 }
@@ -257,8 +261,10 @@ export function IconAudioHigh(props: OpticalIconProps) {
 export function IconAudioLow(props: OpticalIconProps) {
   return (
     <svg {...BASE} {...props}>
-      <path d="M11 5.5L6.5 9.2H3.8v5.6h2.7L11 18.5V5.5z" />
-      <path d="M15 9.2a4.1 4.1 0 0 1 0 5.6" strokeOpacity="0.88" />
+      <g transform="translate(1.6 0)">
+        <path d="M11 5.5L6.5 9.2H3.8v5.6h2.7L11 18.5V5.5z" />
+        <path d="M15 9.2a4.1 4.1 0 0 1 0 5.6" strokeOpacity="0.88" />
+      </g>
     </svg>
   );
 }

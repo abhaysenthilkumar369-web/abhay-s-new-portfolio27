@@ -1,18 +1,19 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import { Award, FlaskConical } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
+import { IconAwardMedal, IconFlaskOptics } from './OpticalIcons';
 import { SectionReveal } from './SectionReveal';
+import { useOpticalInteraction } from './useOpticalInteraction';
 
 function BeerLambertSchematic() {
   return (
-    <div className="contain-paint relative overflow-hidden rounded-[18px] border border-white/10 bg-[#0A0F17] p-5 text-white sm:p-6">
+    <div className="contain-paint relative overflow-hidden rounded-[22px] border border-white/10 bg-[#06090F] p-4 text-white sm:p-6">
       <div
         aria-hidden="true"
         className="scientific-grid pointer-events-none absolute inset-0 opacity-60"
       />
 
-      <div className="relative z-10 flex items-center justify-between gap-2 pb-4">
-        <span className="font-mono-tech text-[10.5px] tracking-[0.12em] text-[#7DD3FC] uppercase">
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 pb-4">
+        <span className="font-mono-tech text-[10.5px] font-medium tracking-[0.12em] text-[#7DD3FC] uppercase">
           Optical Bench Schematic
         </span>
         <span className="font-mono-tech text-[10.5px] text-slate-300">
@@ -24,6 +25,7 @@ function BeerLambertSchematic() {
       <svg
         viewBox="0 0 420 116"
         className="relative z-10 h-auto w-full"
+        shapeRendering="geometricPrecision"
         role="img"
         aria-label="Beer-Lambert optical concentration meter schematic using a 650 nm LED, cuvette sample, light sensor, and Arduino"
       >
@@ -37,25 +39,27 @@ function BeerLambertSchematic() {
           strokeDasharray="3 5"
         />
 
-        <line
-          x1="76"
-          y1="56"
-          x2="164"
-          y2="56"
-          stroke="#FB7185"
-          strokeWidth="3.5"
-          strokeOpacity="0.9"
-          strokeLinecap="round"
-        />
-        <line
-          x1="76"
-          y1="56"
-          x2="164"
-          y2="56"
-          stroke="#FFE4E6"
-          strokeWidth="1.2"
-          strokeOpacity="0.85"
-        />
+        <g className="optical-beam-shimmer">
+          <line
+            x1="76"
+            y1="56"
+            x2="164"
+            y2="56"
+            stroke="#FB7185"
+            strokeWidth="3.5"
+            strokeOpacity="0.9"
+            strokeLinecap="round"
+          />
+          <line
+            x1="76"
+            y1="56"
+            x2="164"
+            y2="56"
+            stroke="#FFE4E6"
+            strokeWidth="1.2"
+            strokeOpacity="0.88"
+          />
+        </g>
 
         <defs>
           <linearGradient id="beerDecay" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -90,7 +94,7 @@ function BeerLambertSchematic() {
             width="50"
             height="40"
             rx="8"
-            fill="#111820"
+            fill="#101721"
             stroke="rgba(255,255,255,0.2)"
           />
           <circle cx="38" cy="20" r="6" fill="#FB7185" fillOpacity="0.9" />
@@ -155,7 +159,7 @@ function BeerLambertSchematic() {
             width="42"
             height="40"
             rx="8"
-            fill="#111820"
+            fill="#101721"
             stroke="rgba(125,211,252,0.45)"
           />
           <rect x="6" y="10" width="8" height="20" rx="2" fill="#7DD3FC" fillOpacity="0.6" />
@@ -187,7 +191,7 @@ function BeerLambertSchematic() {
             width="46"
             height="48"
             rx="8"
-            fill="#111820"
+            fill="#101721"
             stroke="rgba(255,255,255,0.22)"
           />
           <rect x="14" y="14" width="18" height="20" rx="2" fill="#7DD3FC" fillOpacity="0.2" stroke="#7DD3FC" strokeWidth="0.9" />
@@ -245,7 +249,7 @@ function BeerLambertSchematic() {
         </text>
       </svg>
 
-      <div className="relative z-10 mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3 font-mono-tech text-[11px] text-slate-300">
+      <div className="relative z-10 mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3 font-mono-tech text-[10.5px] text-slate-300 sm:text-[11px]">
         <span>A = −log₁₀(I / I₀) = ε · l · c</span>
         <span className="text-[#7DD3FC]">Arduino Readout</span>
       </div>
@@ -255,55 +259,59 @@ function BeerLambertSchematic() {
 
 export function Experience() {
   const prefersReduced = useReducedMotion();
+  const flagshipGlass = useOpticalInteraction<HTMLElement>();
+  const internGlass = useOpticalInteraction<HTMLElement>();
 
   return (
     <section
       id="experience"
       aria-labelledby="experience-heading"
-      className="contain-section relative scroll-mt-16 px-4 py-16 sm:px-8 md:py-24"
+      className="contain-section relative scroll-mt-16 px-4 py-16 sm:px-8 md:py-24 lg:px-10 lg:py-28"
     >
       <div className="mx-auto max-w-5xl">
-        <SectionReveal className="mb-10 md:mb-12">
-          <h2
-            id="experience-heading"
-            className="text-[clamp(1.9rem,3.8vw,2.65rem)] leading-[1.1] font-semibold tracking-[-0.032em] text-[var(--text-primary)]"
-          >
-            Flagship Experience &amp; Recognition
-          </h2>
+        {/* Quiet Apple-style editorial opener matching About & Research */}
+        <SectionReveal className="mb-10 flex flex-col justify-between gap-3 border-t border-[var(--border-subtle)] pt-12 sm:flex-row sm:items-end md:mb-14 md:pt-16">
+          <div>
+            <p className="text-[12.5px] font-medium tracking-[0.02em] text-[var(--accent-ink)]">
+              Experience
+            </p>
+            <h2
+              id="experience-heading"
+              style={{ textWrap: 'balance' }}
+              className="mt-2 text-[clamp(1.9rem,4vw,2.85rem)] leading-[1.08] font-semibold tracking-[-0.035em] text-[var(--text-primary)]"
+            >
+              Flagship Experience &amp; Recognition
+            </h2>
+          </div>
+          <p className="max-w-xs text-[13.5px] leading-relaxed text-[var(--text-tertiary)] sm:text-right">
+            Photonics, computation, and outreach
+          </p>
         </SectionReveal>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-7">
-          {/* WOPI 2026 First Prize */}
+        <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12 lg:gap-6">
+          {/* WOPI 2026 First Prize — Apple Liquid Glass Feature Pane */}
           <SectionReveal className="lg:col-span-7">
             <motion.article
-              whileHover={prefersReduced ? undefined : { y: -2 }}
-              transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-              className="surface-card relative flex h-full flex-col justify-between overflow-hidden rounded-[26px] p-6 sm:p-8"
+              whileHover={prefersReduced ? undefined : { y: -3 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 28, mass: 0.9 }}
+              className="apple-glass-pane research-card group relative flex h-full flex-col justify-between overflow-hidden rounded-[28px] p-6 sm:rounded-[32px] sm:p-8 lg:p-9"
+              {...flagshipGlass.handlers}
             >
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-[2px]"
-                style={{
-                  background:
-                    'linear-gradient(90deg, transparent, #7DD3FC 40%, #7DD3FC 60%, transparent)',
-                  opacity: 0.72,
-                }}
-              />
+              <span className="lens-refract-ring" aria-hidden="true" />
+              <span className="lens-specular" aria-hidden="true" />
 
-              <div>
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <motion.span
-                    initial={prefersReduced ? false : { opacity: 0, scale: 0.85 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    viewport={{ once: true, amount: 'some' }}
-                    transition={{ type: 'spring', stiffness: 420, damping: 22, delay: 0.12 }}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1 text-[11.5px] font-semibold tracking-[0.02em] text-[var(--accent-ink)]"
-                  >
-                    <Award className="h-3.5 w-3.5" strokeWidth={2.2} />
-                    First Prize
-                  </motion.span>
+              <div className="relative z-10">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="inline-flex items-center gap-2.5">
+                    <span className="lens-droplet h-9 w-9 shrink-0 rounded-full text-[var(--accent-ink)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] [@media(hover:hover)]:group-hover:scale-105">
+                      <IconAwardMedal className="h-[17px] w-[17px]" />
+                    </span>
+                    <span className="text-[12.5px] font-semibold tracking-[0.02em] text-[var(--accent-ink)]">
+                      First Prize
+                    </span>
+                  </div>
 
-                  <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg border border-black/10 bg-white p-1">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-[12px] bg-white p-1.5 shadow-[0_4px_14px_-6px_rgba(0,0,0,0.3)] ring-1 ring-black/5">
                     <img
                       src={PROFILE.logos.cusat}
                       alt="Cochin University of Science and Technology logo"
@@ -316,39 +324,46 @@ export function Experience() {
                   </span>
                 </div>
 
-                <h3 className="mt-5 text-[24px] leading-[1.2] font-semibold tracking-[-0.025em] text-[var(--text-primary)] sm:text-[27px]">
+                <h3
+                  style={{ textWrap: 'balance' }}
+                  className="mt-6 text-[clamp(1.42rem,2.4vw,1.82rem)] leading-[1.2] font-semibold tracking-[-0.026em] text-[var(--text-primary)]"
+                >
                   First Prize — WOPI 2026 Pre-Conference Photonics Hackathon
                 </h3>
 
-                <p className="mt-2.5 text-[14px] font-medium text-[var(--text-secondary)]">
-                  International School of Photonics, CUSAT &nbsp;|&nbsp; December 2026
+                <p className="mt-2.5 text-[13.5px] font-medium text-[var(--text-tertiary)] sm:text-[14px]">
+                  International School of Photonics, CUSAT · December 2026
                 </p>
 
-                <p className="mt-5 text-[15px] leading-[1.68] text-[var(--text-secondary)]">
+                <p className="mt-5 text-[14.5px] leading-[1.68] text-[var(--text-secondary)] sm:text-[15px]">
                   Designed, built, and calibrated a functional Beer–Lambert Optical Concentration
                   Meter prototype using a 650 nm LED, light sensor and Arduino.
                 </p>
               </div>
 
-              <div className="mt-7">
+              <div className="relative z-10 mt-7">
                 <BeerLambertSchematic />
               </div>
             </motion.article>
           </SectionReveal>
 
           {/* Research Intern & Scientific Volunteer */}
-          <SectionReveal delay={0.06} className="lg:col-span-5">
+          <SectionReveal delay={0.07} className="lg:col-span-5">
             <motion.article
-              whileHover={prefersReduced ? undefined : { y: -2 }}
-              transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-              className="surface-card flex h-full flex-col justify-between rounded-[26px] p-6 sm:p-8"
+              whileHover={prefersReduced ? undefined : { y: -3 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 28, mass: 0.9 }}
+              className="apple-glass-pane research-card group relative flex h-full flex-col justify-between overflow-hidden rounded-[28px] p-6 sm:rounded-[32px] sm:p-8"
+              {...internGlass.handlers}
             >
-              <div>
+              <span className="lens-refract-ring" aria-hidden="true" />
+              <span className="lens-specular" aria-hidden="true" />
+
+              <div className="relative z-10">
                 <div className="flex items-center justify-between gap-3">
-                  <span className="font-mono-tech text-[11px] font-medium tracking-[0.1em] text-[var(--accent-ink)] uppercase">
+                  <span className="text-[12.5px] font-medium tracking-[0.02em] text-[var(--accent-ink)]">
                     Internship
                   </span>
-                  <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg border border-black/10 bg-white p-1">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-[12px] bg-white p-1.5 shadow-[0_4px_14px_-6px_rgba(0,0,0,0.3)] ring-1 ring-black/5">
                     <img
                       src={PROFILE.logos.cusat}
                       alt="CUSAT emblem"
@@ -361,24 +376,27 @@ export function Experience() {
                   </span>
                 </div>
 
-                <h3 className="mt-5 text-[22px] leading-[1.25] font-semibold tracking-[-0.022em] text-[var(--text-primary)] sm:text-[24px]">
+                <h3
+                  style={{ textWrap: 'balance' }}
+                  className="mt-6 text-[21px] leading-[1.24] font-semibold tracking-[-0.024em] text-[var(--text-primary)] sm:text-[23px]"
+                >
                   Research Intern — Computational Physics, CUSAT
                 </h3>
 
-                <p className="mt-2 font-mono-tech text-[12px] text-[var(--text-secondary)]">
+                <p className="mt-2 font-mono-tech text-[12px] text-[var(--text-tertiary)]">
                   April–May 2026
                 </p>
 
-                <p className="mt-4 text-[14px] leading-[1.65] text-[var(--text-secondary)]">
+                <p className="mt-4 text-[14.5px] leading-[1.66] text-[var(--text-secondary)]">
                   Department of Physics, Cochin University of Science and Technology (CUSAT).
                   Numerical and statistical methods for computational modelling and experimental
                   data analysis.
                 </p>
               </div>
 
-              <div className="mt-8 border-t border-[var(--border-subtle)] pt-6">
+              <div className="relative z-10 mt-8 border-t border-[var(--border-subtle)] pt-6">
                 <div className="flex items-start gap-3.5">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-black/10 bg-white p-1.5">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-[14px] bg-white p-1.5 shadow-[0_4px_14px_-6px_rgba(0,0,0,0.28)] ring-1 ring-black/5">
                     <img
                       src={PROFILE.logos.ipr}
                       alt="Institute for Plasma Research / DAE logo"
@@ -389,17 +407,16 @@ export function Experience() {
                       decoding="async"
                     />
                   </span>
-                  <div>
-                    <div className="flex items-center gap-1.5">
-                      <FlaskConical
-                        className="h-3.5 w-3.5 text-[var(--accent-ink)]"
-                        strokeWidth={2}
-                      />
-                      <h4 className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--text-primary)]">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="lens-droplet h-7 w-7 shrink-0 rounded-full text-[var(--accent-ink)]">
+                        <IconFlaskOptics className="h-[14px] w-[14px]" />
+                      </span>
+                      <h4 className="text-[15px] font-semibold tracking-[-0.012em] text-[var(--text-primary)]">
                         Scientific Volunteer
                       </h4>
                     </div>
-                    <p className="mt-1.5 text-[14px] leading-[1.6] text-[var(--text-secondary)]">
+                    <p className="mt-2 text-[14px] leading-[1.62] text-[var(--text-secondary)]">
                       (College–DAE Collaboration): Organised scientific exhibitions based on
                       plasma and demonstrations.
                     </p>

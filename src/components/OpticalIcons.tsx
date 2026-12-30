@@ -6,9 +6,11 @@ const BASE = {
   viewBox: '0 0 24 24',
   fill: 'none',
   stroke: 'currentColor',
-  strokeWidth: 1.55,
+  strokeWidth: 1.5,
   strokeLinecap: 'round' as const,
   strokeLinejoin: 'round' as const,
+  shapeRendering: 'geometricPrecision' as const,
+  style: { display: 'block' },
   'aria-hidden': true,
 };
 
@@ -286,4 +288,42 @@ export function IconAudioPause(props: OpticalIconProps) {
     </svg>
   );
 }
+
+/* ── Celestial & Experience Monoline Icons ── */
+
+export function IconConstellationSky(props: OpticalIconProps) {
+  return (
+    <svg {...BASE} {...props}>
+      <path d="M5.5 16.5L10.5 9.8L14.8 12.6L18.8 6.8" strokeOpacity="0.62" />
+      <circle cx="5.5" cy="16.5" r="1.45" fill="currentColor" stroke="none" />
+      <circle cx="10.5" cy="9.8" r="1.7" fill="currentColor" stroke="none" />
+      <circle cx="14.8" cy="12.6" r="1.35" fill="currentColor" stroke="none" />
+      <circle cx="18.8" cy="6.8" r="1.8" fill="currentColor" stroke="none" />
+      <circle cx="6.8" cy="6.8" r="0.85" fill="currentColor" fillOpacity="0.55" stroke="none" />
+      <circle cx="17.8" cy="17.4" r="0.85" fill="currentColor" fillOpacity="0.55" stroke="none" />
+    </svg>
+  );
+}
+
+export function IconAwardMedal(props: OpticalIconProps) {
+  return (
+    <svg {...BASE} {...props}>
+      <circle cx="12" cy="9.2" r="5.2" />
+      <circle cx="12" cy="9.2" r="2.1" strokeOpacity="0.55" />
+      <path d="M9.1 13.8L7.6 20.4l4.4-2.3 4.4 2.3-1.5-6.6" strokeOpacity="0.85" />
+    </svg>
+  );
+}
+
+export function IconFlaskOptics(props: OpticalIconProps) {
+  return (
+    <svg {...BASE} {...props}>
+      <path d="M9.4 4.2h5.2M10.4 4.2v5.1L5.8 17.6a1.9 1.9 0 0 0 1.67 2.8h9.06a1.9 1.9 0 0 0 1.67-2.8L13.6 9.3V4.2" />
+      <path d="M7.6 15.6h8.8" strokeOpacity="0.65" />
+      <circle cx="10.2" cy="17.8" r="0.7" fill="currentColor" stroke="none" />
+      <circle cx="13.6" cy="17.3" r="0.9" fill="currentColor" fillOpacity="0.75" stroke="none" />
+    </svg>
+  );
+}
+
 

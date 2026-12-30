@@ -3,6 +3,7 @@ import type { Theme } from '../hooks/useTheme';
 
 interface ObservatorySkyProps {
   theme: Theme;
+  showStars?: boolean;
 }
 
 function mulberry32(seed: number) {
@@ -60,7 +61,7 @@ function renderStarField(canvas: HTMLCanvasElement, isDark: boolean) {
   ctx.globalAlpha = 1;
 }
 
-export function ObservatorySky({ theme }: ObservatorySkyProps) {
+export function ObservatorySky({ theme, showStars = true }: ObservatorySkyProps) {
   const starFieldRef = useRef<HTMLCanvasElement>(null);
   const starLayerRef = useRef<HTMLDivElement>(null);
 
@@ -122,8 +123,11 @@ export function ObservatorySky({ theme }: ObservatorySkyProps) {
       {/* Distant understated starfield */}
       <div
         ref={starLayerRef}
-        className="absolute inset-0 will-change-transform"
-        style={{ transform: 'translate3d(0, 0, 0)' }}
+        className="absolute inset-0 transition-opacity duration-500 will-change-transform"
+        style={{
+          transform: 'translate3d(0, 0, 0)',
+          opacity: showStars ? 1 : 0,
+        }}
       >
         <canvas ref={starFieldRef} className="block h-full w-full" />
       </div>

@@ -15,6 +15,7 @@ import {
   type OpticalIconProps,
 } from './OpticalIcons';
 import { APPLE_EASE } from './SectionReveal';
+import { SkyMenuControl } from './SkyMenuControl';
 import { ThemeToggle } from './ThemeToggle';
 import { useOpticalInteraction } from './useOpticalInteraction';
 
@@ -32,6 +33,8 @@ interface LiquidGlassNavProps {
   onSelect: (id: NavSectionId) => void;
   theme: Theme;
   onToggleTheme: (origin?: ThemeToggleOrigin) => void;
+  showStars: boolean;
+  onToggleStars: () => void;
   audio: BackgroundAudioState;
 }
 
@@ -138,6 +141,8 @@ export function LiquidGlassNav({
   onSelect,
   theme,
   onToggleTheme,
+  showStars,
+  onToggleStars,
   audio,
 }: LiquidGlassNavProps) {
   const prefersReduced = useReducedMotion();
@@ -284,16 +289,23 @@ export function LiquidGlassNav({
             className="mx-2 h-5 w-px bg-[var(--border-subtle)]"
           />
 
-          {/* Theme Toggle + Ambient Audio Control immediately to its RIGHT */}
+          {/* Theme Toggle + Constellation Sky Menu + Ambient Audio Control */}
           <div className="relative z-10 flex items-center gap-1.5 pr-0.5">
             <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+            <SkyMenuControl
+              theme={theme}
+              onToggleTheme={onToggleTheme}
+              showStars={showStars}
+              onToggleStars={onToggleStars}
+              placement="bottom"
+            />
             <AudioControl audio={audio} placement="bottom" />
           </div>
         </motion.nav>
       </div>
 
-      {/* Mobile Minimal Top Bar (Brand + [ThemeToggle | AudioControl]) */}
-      <header className="pointer-events-none fixed inset-x-0 top-3 z-40 flex items-center justify-between px-4 md:hidden">
+      {/* Mobile Minimal Top Bar (Safe-area aware, brand left + crisp control droplets right) */}
+      <header className="mobile-top-safe pointer-events-none fixed inset-x-0 z-40 flex items-center justify-between px-3.5 md:hidden">
         <motion.button
           type="button"
           onClick={() => onSelect('home')}
@@ -312,47 +324,57 @@ export function LiquidGlassNav({
           initial={prefersReduced ? false : { opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, delay: 0.05, ease: APPLE_EASE }}
-          className="pointer-events-auto flex items-center gap-2"
+          className="pointer-events-auto flex items-center gap-1.5"
         >
-          <ThemeToggle theme={theme} onToggle={onToggleTheme} className="h-10 w-10" />
-          <AudioControl audio={audio} placement="top" className="h-10 w-10" />
+          <ThemeToggle theme={theme} onToggle={onToggleTheme} className="h-9 w-9" />
+          <SkyMenuControl
+            theme={theme}
+            onToggleTheme={onToggleTheme}
+            showStars={showStars}
+            onToggleStars={onToggleStars}
+            placement="top"
+            className="h-9 w-9"
+          />
+          <AudioControl audio={audio} placement="top" className="h-9 w-9" />
         </motion.div>
       </header>
 
-      {/* Mobile Floating Bottom Optical Droplet Dock */}
-      <motion.nav
-        ref={mobileDockRef}
-        aria-label="Mobile navigation"
-        initial={prefersReduced ? false : { opacity: 0, y: 24, scale: 0.95 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.5, delay: 0.18, ease: APPLE_EASE }}
-        className="mobile-nav-safe lens-glass fixed left-1/2 z-40 flex w-[calc(100%-20px)] max-w-[420px] -translate-x-1/2 items-center justify-between rounded-[24px] px-1 py-1 md:hidden"
-      >
-        <span className="lens-refract-ring" aria-hidden="true" />
+      {/* Mobile Floating Bottom Optical Droplet Dock (centered via flex wrapper to prevent transform collisions) */}
+      <div className="mobile-nav-safe pointer-events-none fixed inset-x-0 z-40 flex justify-center px-3 md:hidden">
+        <motion.nav
+          ref={mobileDockRef}
+          aria-label="Mobile navigation"
+          initial={prefersReduced ? false : { opacity: 0, y: 24, scale: 0.95 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.5, delay: 0.18, ease: APPLE_EASE }}
+          className="lens-glass pointer-events-auto relative flex w-full max-w-[420px] items-center justify-between rounded-[24px] px-1 py-1"
+        >
+          <span className="lens-refract-ring" aria-hidden="true" />
 
-        {/* Active droplet indicator */}
-        {activeMobile && (
-          <motion.span
-            aria-hidden="true"
-            initial={false}
-            animate={{ x: activeMobile.x, width: activeMobile.w }}
-            transition={prefersReduced ? { duration: 0 } : FOCUS_SPRING}
-            className="nav-pill-surface pointer-events-none absolute top-1 left-0 h-12 rounded-[18px]"
-          />
-        )}
+          {/* Active droplet indicator */}
+          {activeMobile && (
+            <motion.span
+              aria-hidden="true"
+              initial={false}
+              animate={{ x: activeMobile.x, width: activeMobile.w }}
+              transition={prefersReduced ? { duration: 0 } : FOCUS_SPRING}
+              className="nav-pill-surface pointer-events-none absolute top-1 left-0 h-12 rounded-[18px]"
+            />
+          )}
 
-        {NAV_ITEMS.map((item) => (
-          <NavButtonRipple
-            key={item.id}
-            id={item.id}
-            label={item.label}
-            Icon={SECTION_ICONS[item.id]}
-            isActive={activeSection === item.id}
-            onSelect={handleMobileNavSelect}
-            compact
-          />
-        ))}
-      </motion.nav>
+          {NAV_ITEMS.map((item) => (
+            <NavButtonRipple
+              key={item.id}
+              id={item.id}
+              label={item.label}
+              Icon={SECTION_ICONS[item.id]}
+              isActive={activeSection === item.id}
+              onSelect={handleMobileNavSelect}
+              compact
+            />
+          ))}
+        </motion.nav>
+      </div>
     </>
   );
 }

@@ -1,5 +1,5 @@
 import { MotionConfig } from 'framer-motion';
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { About } from './components/About';
 import { Contact } from './components/Contact';
 import { Experience } from './components/Experience';
@@ -18,6 +18,8 @@ const SECTION_IDS = NAV_ITEMS.map((item) => item.id);
 
 export default function App() {
   const { theme, toggleTheme } = useTheme();
+  const [showStars, setShowStars] = useState(true);
+  const toggleStars = useCallback(() => setShowStars((prev) => !prev), []);
   const audio = useBackgroundAudio();
   const { activeSection, selectSection } = useActiveSection(SECTION_IDS);
   const progressBarRef = useRef<HTMLDivElement>(null);
@@ -65,7 +67,7 @@ export default function App() {
         <OpticalDefs />
 
         {/* Fixed Deep-Space Subtle Star Field */}
-        <ObservatorySky theme={theme} />
+        <ObservatorySky theme={theme} showStars={showStars} />
 
         {/* Hairline GPU-composited scroll progress indicator */}
         <div
@@ -88,6 +90,8 @@ export default function App() {
           onSelect={selectSection}
           theme={theme}
           onToggleTheme={toggleTheme}
+          showStars={showStars}
+          onToggleStars={toggleStars}
           audio={audio}
         />
 

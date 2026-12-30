@@ -1,10 +1,32 @@
 import { motion, useReducedMotion } from 'framer-motion';
+import { useState } from 'react';
 import { PROFILE } from '../data/portfolio';
 import { IconAwardMedal, IconFlaskOptics } from './OpticalIcons';
 import { SectionReveal } from './SectionReveal';
 import { useOpticalInteraction } from './useOpticalInteraction';
 
 function BeerLambertSchematic() {
+  // Normalized optical density c (0.0 -> 1.0 maps cleanly to Absorbance A = 0.0 -> 1.6)
+  const [normConc, setNormConc] = useState(0.38);
+  const absorbance = normConc * 1.6;
+  const transmittance = Math.pow(10, -absorbance); // I / I0
+  const transmittancePct = Math.round(transmittance * 100);
+
+  // Curve SVG coordinates (x: 16 -> 168, y: 44 -> 10)
+  const plotX = (u: number) => 16 + u * 152;
+  const plotY = (val: number) => 44 - (val / 1.6) * 34;
+  const transY = (t: number) => 44 - t * 34;
+
+  const transPath = Array.from({ length: 24 }, (_, idx) => {
+    const u = idx / 23;
+    const t = Math.pow(10, -(u * 1.6));
+    return `${idx === 0 ? 'M' : 'L'} ${plotX(u).toFixed(1)} ${transY(t).toFixed(1)}`;
+  }).join(' ');
+
+  const cuvetteOpacity = 0.1 + normConc * 0.42;
+  const transmittedOpacity = Math.max(0.08, Math.min(0.92, transmittance));
+  const transmittedWidth = 1.1 + transmittance * 2.4;
+
   return (
     <div className="contain-paint relative overflow-hidden rounded-[22px] border border-white/10 bg-[#06090F] p-4 text-white sm:p-6">
       <div
@@ -12,7 +34,7 @@ function BeerLambertSchematic() {
         className="scientific-grid pointer-events-none absolute inset-0 opacity-60"
       />
 
-      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 pb-4">
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 pb-3">
         <span className="font-mono-tech text-[10.5px] font-medium tracking-[0.12em] text-[#7DD3FC] uppercase">
           Optical Bench Schematic
         </span>
@@ -23,38 +45,39 @@ function BeerLambertSchematic() {
 
       {/* Beer-Lambert Optical Path Diagram */}
       <svg
-        viewBox="0 0 420 116"
+        viewBox="0 0 420 112"
         className="relative z-10 h-auto w-full"
         shapeRendering="geometricPrecision"
         role="img"
-        aria-label="Beer-Lambert optical concentration meter schematic using a 650 nm LED, cuvette sample, light sensor, and Arduino"
+        aria-label={`Beer-Lambert optical concentration meter showing ${transmittancePct}% transmittance at absorbance ${absorbance.toFixed(2)}`}
       >
         <line
           x1="34"
-          y1="56"
+          y1="54"
           x2="386"
-          y2="56"
+          y2="54"
           stroke="rgba(148,163,184,0.22)"
           strokeWidth="0.8"
           strokeDasharray="3 5"
         />
 
+        {/* Incident beam I0 */}
         <g className="optical-beam-shimmer">
           <line
             x1="76"
-            y1="56"
+            y1="54"
             x2="164"
-            y2="56"
+            y2="54"
             stroke="#FB7185"
             strokeWidth="3.5"
-            strokeOpacity="0.9"
+            strokeOpacity="0.92"
             strokeLinecap="round"
           />
           <line
             x1="76"
-            y1="56"
+            y1="54"
             x2="164"
-            y2="56"
+            y2="54"
             stroke="#FFE4E6"
             strokeWidth="1.2"
             strokeOpacity="0.88"
@@ -64,30 +87,34 @@ function BeerLambertSchematic() {
         <defs>
           <linearGradient id="beerDecay" x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stopColor="#FB7185" stopOpacity="0.9" />
-            <stop offset="100%" stopColor="#FB7185" stopOpacity="0.32" />
+            <stop offset="100%" stopColor="#FB7185" stopOpacity={transmittedOpacity} />
           </linearGradient>
         </defs>
+
+        {/* Attenuation across cuvette path l */}
         <line
           x1="164"
-          y1="56"
+          y1="54"
           x2="220"
-          y2="56"
+          y2="54"
           stroke="url(#beerDecay)"
           strokeWidth="3.5"
         />
 
+        {/* Transmitted beam I */}
         <line
           x1="220"
-          y1="56"
+          y1="54"
           x2="294"
-          y2="56"
+          y2="54"
           stroke="#FB7185"
-          strokeWidth="2.8"
-          strokeOpacity="0.38"
+          strokeWidth={transmittedWidth}
+          strokeOpacity={transmittedOpacity}
           strokeLinecap="round"
         />
 
-        <g transform="translate(26, 36)">
+        {/* LED Source */}
+        <g transform="translate(26, 34)">
           <rect
             x="0"
             y="0"
@@ -111,14 +138,15 @@ function BeerLambertSchematic() {
           </text>
         </g>
 
-        <g transform="translate(164, 24)">
+        {/* Sample Cuvette */}
+        <g transform="translate(164, 22)">
           <rect
             x="0"
             y="0"
             width="56"
             height="64"
             rx="6"
-            fill="rgba(125,211,252,0.10)"
+            fill={`rgba(125,211,252,${cuvetteOpacity.toFixed(2)})`}
             stroke="#7DD3FC"
             strokeOpacity="0.65"
             strokeWidth="1.2"
@@ -129,7 +157,7 @@ function BeerLambertSchematic() {
             width="48"
             height="44"
             rx="3"
-            fill="rgba(125,211,252,0.16)"
+            fill={`rgba(125,211,252,${(cuvetteOpacity * 0.9).toFixed(2)})`}
           />
           <line
             x1="4"
@@ -137,7 +165,7 @@ function BeerLambertSchematic() {
             x2="52"
             y2="16"
             stroke="#7DD3FC"
-            strokeOpacity="0.55"
+            strokeOpacity="0.58"
             strokeWidth="0.9"
           />
           <text
@@ -152,7 +180,8 @@ function BeerLambertSchematic() {
           </text>
         </g>
 
-        <g transform="translate(294, 36)">
+        {/* Photodiode Sensor */}
+        <g transform="translate(294, 34)">
           <rect
             x="0"
             y="0"
@@ -162,7 +191,15 @@ function BeerLambertSchematic() {
             fill="#101721"
             stroke="rgba(125,211,252,0.45)"
           />
-          <rect x="6" y="10" width="8" height="20" rx="2" fill="#7DD3FC" fillOpacity="0.6" />
+          <rect
+            x="6"
+            y="10"
+            width="8"
+            height="20"
+            rx="2"
+            fill="#7DD3FC"
+            fillOpacity={Math.max(0.2, transmittedOpacity * 0.9)}
+          />
           <text
             x="27"
             y="23"
@@ -177,14 +214,15 @@ function BeerLambertSchematic() {
 
         <line
           x1="336"
-          y1="56"
+          y1="54"
           x2="354"
-          y2="56"
+          y2="54"
           stroke="#7DD3FC"
           strokeWidth="1.3"
         />
 
-        <g transform="translate(354, 32)">
+        {/* MCU Readout */}
+        <g transform="translate(354, 30)">
           <rect
             x="0"
             y="0"
@@ -207,51 +245,102 @@ function BeerLambertSchematic() {
           </text>
         </g>
 
-        <text
-          x="120"
-          y="46"
-          fill="#FFE4E6"
-          fontSize="9"
-          fontFamily="JetBrains Mono, monospace"
-          textAnchor="middle"
-        >
+        <text x="120" y="44" fill="#FFE4E6" fontSize="9" fontFamily="JetBrains Mono, monospace" textAnchor="middle">
           I₀
         </text>
-        <text
-          x="257"
-          y="46"
-          fill="#FDA4AF"
-          fontSize="9"
-          fontFamily="JetBrains Mono, monospace"
-          textAnchor="middle"
-        >
+        <text x="257" y="44" fill="#FDA4AF" fontSize="9" fontFamily="JetBrains Mono, monospace" textAnchor="middle">
           I
         </text>
-        <text
-          x="51"
-          y="92"
-          fill="#94A3B8"
-          fontSize="8"
-          fontFamily="JetBrains Mono, monospace"
-          textAnchor="middle"
-        >
+        <text x="51" y="90" fill="#94A3B8" fontSize="8" fontFamily="JetBrains Mono, monospace" textAnchor="middle">
           650 nm
         </text>
-        <text
-          x="315"
-          y="92"
-          fill="#94A3B8"
-          fontSize="8"
-          fontFamily="JetBrains Mono, monospace"
-          textAnchor="middle"
-        >
+        <text x="315" y="90" fill="#94A3B8" fontSize="8" fontFamily="JetBrains Mono, monospace" textAnchor="middle">
           Sensor
         </text>
       </svg>
 
-      <div className="relative z-10 mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3 font-mono-tech text-[10.5px] text-slate-300 sm:text-[11px]">
-        <span>A = −log₁₀(I / I₀) = ε · l · c</span>
-        <span className="text-[#7DD3FC]">Arduino Readout</span>
+      {/* Interactive Concentration Curve & Control Strip */}
+      <div className="relative z-10 mt-3 grid grid-cols-1 items-center gap-3.5 border-t border-white/10 pt-3.5 sm:grid-cols-12">
+        <div className="sm:col-span-6">
+          <div className="mb-1.5 flex items-center justify-between font-mono-tech text-[10.5px]">
+            <span className="text-slate-300">Sample Density (c)</span>
+            <span className="text-[#7DD3FC]">
+              A = {absorbance.toFixed(2)} · T = {transmittancePct}%
+            </span>
+          </div>
+
+          <input
+            type="range"
+            min={0}
+            max={100}
+            step={1}
+            value={Math.round(normConc * 100)}
+            aria-label="Adjust sample relative concentration"
+            onChange={(e) => setNormConc(Number(e.target.value) / 100)}
+            style={{ '--slider-pct': `${Math.round(normConc * 100)}%` } as React.CSSProperties}
+            className="glass-volume-slider h-6 w-full cursor-pointer"
+          />
+
+          <p className="mt-1 font-mono-tech text-[10px] text-slate-400">
+            A = −log₁₀(I / I₀) = ε · l · c
+          </p>
+        </div>
+
+        {/* Live Synchronized Curve: Linear A(c) + Exponential T(c) */}
+        <div className="rounded-[12px] border border-white/10 bg-white/[0.03] px-2.5 py-1.5 sm:col-span-6">
+          <svg
+            viewBox="0 0 184 52"
+            className="h-[50px] w-full"
+            shapeRendering="geometricPrecision"
+            aria-hidden="true"
+          >
+            {/* Axes */}
+            <line x1="16" y1="44" x2="168" y2="44" stroke="rgba(148,163,184,0.35)" strokeWidth="0.75" />
+            <line x1="16" y1="8" x2="16" y2="44" stroke="rgba(148,163,184,0.35)" strokeWidth="0.75" />
+
+            {/* Transmittance decay curve T = 10^-A */}
+            <path
+              d={transPath}
+              fill="none"
+              stroke="rgba(251,113,133,0.68)"
+              strokeWidth="1.2"
+              strokeDasharray="2.5 2.5"
+            />
+
+            {/* Linear Beer-Lambert line A = εlc */}
+            <line
+              x1={plotX(0)}
+              y1={plotY(0)}
+              x2={plotX(1)}
+              y2={plotY(1.6)}
+              stroke="#7DD3FC"
+              strokeWidth="1.4"
+            />
+
+            {/* Current operating guide line */}
+            <line
+              x1={plotX(normConc)}
+              y1="44"
+              x2={plotX(normConc)}
+              y2={Math.min(plotY(absorbance), transY(transmittance))}
+              stroke="rgba(255,255,255,0.22)"
+              strokeWidth="0.75"
+              strokeDasharray="2 2"
+            />
+
+            {/* Live Absorbance dot */}
+            <circle cx={plotX(normConc)} cy={plotY(absorbance)} r="3.2" fill="#7DD3FC" />
+            {/* Live Transmittance dot */}
+            <circle cx={plotX(normConc)} cy={transY(transmittance)} r="2.8" fill="#FB7185" />
+
+            <text x="171" y="13" fill="#7DD3FC" fontSize="6.5" fontFamily="JetBrains Mono, monospace">
+              A
+            </text>
+            <text x="171" y="45" fill="#FDA4AF" fontSize="6.5" fontFamily="JetBrains Mono, monospace">
+              T
+            </text>
+          </svg>
+        </div>
       </div>
     </div>
   );

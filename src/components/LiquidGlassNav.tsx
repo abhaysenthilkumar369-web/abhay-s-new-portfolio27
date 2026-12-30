@@ -1,7 +1,13 @@
-import { motion, useReducedMotion } from 'framer-motion';
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+  useVelocity,
+} from 'framer-motion';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { NavSectionId } from '../data/portfolio';
-import { NAV_ITEMS } from '../data/portfolio';
 import type { BackgroundAudioState } from '../hooks/useBackgroundAudio';
 import type { Theme, ThemeToggleOrigin } from '../hooks/useTheme';
 import { AudioControl } from './AudioControl';
@@ -17,16 +23,22 @@ import {
 import { APPLE_EASE } from './SectionReveal';
 import { SkyMenuControl } from './SkyMenuControl';
 import { ThemeToggle } from './ThemeToggle';
-import { useOpticalInteraction } from './useOpticalInteraction';
 
-const SECTION_ICONS: Record<NavSectionId, (props: OpticalIconProps) => JSX.Element> = {
-  home: IconObservatoryHome,
-  about: IconApertureAbout,
-  research: IconHorizonResearch,
-  experience: IconPrismExperience,
-  skills: IconMatrixSkills,
-  contact: IconSignalContact,
-};
+type PrimaryTabId = NavSectionId;
+
+const PRIMARY_TABS: {
+  id: PrimaryTabId;
+  label: string;
+  compactLabel: string;
+  Icon: (props: OpticalIconProps) => JSX.Element;
+}[] = [
+  { id: 'home', label: 'Home', compactLabel: 'Home', Icon: IconObservatoryHome },
+  { id: 'about', label: 'About', compactLabel: 'About', Icon: IconApertureAbout },
+  { id: 'research', label: 'Research', compactLabel: 'Research', Icon: IconHorizonResearch },
+  { id: 'experience', label: 'Experience', compactLabel: 'Exp.', Icon: IconPrismExperience },
+  { id: 'skills', label: 'Skills', compactLabel: 'Skills', Icon: IconMatrixSkills },
+  { id: 'contact', label: 'Connect', compactLabel: 'Connect', Icon: IconSignalContact },
+];
 
 interface LiquidGlassNavProps {
   activeSection: NavSectionId;
@@ -38,101 +50,488 @@ interface LiquidGlassNavProps {
   audio: BackgroundAudioState;
 }
 
-const FOCUS_SPRING = {
-  type: 'spring' as const,
-  stiffness: 380,
-  damping: 26,
-  mass: 0.85,
-};
-
-interface DropletRect {
+interface TabRect {
+  id: PrimaryTabId;
   x: number;
   w: number;
+  cx: number;
 }
 
-function NavButtonRipple({
-  id,
-  label,
-  Icon,
-  isActive,
-  onSelect,
-  onHover,
+const SPRING_CAPSULE = {
+  stiffness: 430,
+  damping: 31,
+  mass: 0.72,
+};
+
+const FOCUS_SPRING = {
+  type: 'spring' as const,
+  stiffness: 420,
+  damping: 30,
+  mass: 0.78,
+};
+
+function rubberBand(value: number, min: number, max: number): number {
+  if (value < min) return min - Math.pow(min - value, 0.72) * 0.45;
+  if (value > max) return max + Math.pow(value - max, 0.72) * 0.45;
+  return value;
+}
+
+function mapToPrimaryTab(section: NavSectionId): PrimaryTabId {
+  return section;
+}
+
+/**
+ * Color palette for the dynamic label state machine:
+ * - Approaching / Hover / Dragging over: Vibrant Optical Blue
+ * - Settled / Active at rest: Crisp normal high-contrast neutral (white in dark / ink in light)
+ * - Leaving / Departing: Soft Ice-Blue tint before easing back to muted inactive neutral
+ */
+function getLabelColor(
+  state: 'approaching' | 'settled' | 'leaving' | 'inactive',
+  isDark: boolean,
+): string {
+  if (state === 'approaching') {
+    return isDark ? '#38BDF8' : '#0284C7';
+  }
+  if (state === 'leaving') {
+    return isDark ? '#BAE6FD' : '#7DD3FC';
+  }
+  if (state === 'settled') {
+    return isDark ? '#F5F7FA' : '#111318';
+  }
+  return isDark ? 'rgba(226, 232, 240, 0.62)' : 'rgba(74, 81, 92, 0.74)';
+}
+
+/**
+ * Minimalist Apple iOS Camera-inspired draggable Liquid Glass pill bar.
+ * Features draggable/swipeable lens capsule, velocity stretch, blur-to-sharp
+ * optical focus, and exact approaching/settled/leaving label color transitions.
+ */
+function LiquidGlassPillTrack({
+  activeTab,
+  onSelectTab,
+  theme,
   compact = false,
 }: {
-  id: NavSectionId;
-  label: string;
-  Icon: (props: OpticalIconProps) => JSX.Element;
-  isActive: boolean;
-  onSelect: (id: NavSectionId) => void;
-  onHover?: (id: NavSectionId | null) => void;
+  activeTab: PrimaryTabId;
+  onSelectTab: (id: PrimaryTabId) => void;
+  theme: Theme;
   compact?: boolean;
 }) {
   const prefersReduced = useReducedMotion();
-  const { pressed, rippleNodes, handlers } = useOpticalInteraction<HTMLButtonElement>();
+  const isDark = theme === 'dark';
+
+  const trackRef = useRef<HTMLDivElement>(null);
+  const contentRefs = useRef<Partial<Record<PrimaryTabId, HTMLSpanElement | null>>>({});
+  const rectsRef = useRef<TabRect[]>([]);
+  const dragStateRef = useRef<{
+    pointerId: number | null;
+    startClientX: number;
+    moved: boolean;
+    downId: PrimaryTabId | null;
+  }>({ pointerId: null, startClientX: 0, moved: false, downId: null });
+
+  const [dragging, setDragging] = useState(false);
+  const [hoveredId, setHoveredId] = useState<PrimaryTabId | null>(null);
+  const [dragTargetId, setDragTargetId] = useState<PrimaryTabId | null>(null);
+  const [departingId, setDepartingId] = useState<PrimaryTabId | null>(null);
+  const [approachingId, setApproachingId] = useState<PrimaryTabId | null>(null);
+  const [isSettled, setIsSettled] = useState(true);
+
+  const prevTabRef = useRef<PrimaryTabId>(activeTab);
+  const leaveTimerRef = useRef<number | null>(null);
+
+  const rawX = useMotionValue(0);
+  const rawW = useMotionValue(0);
+  const readyRef = useRef(false);
+
+  const springX = useSpring(rawX, SPRING_CAPSULE);
+  const springW = useSpring(rawW, SPRING_CAPSULE);
+
+  const xVel = useVelocity(springX);
+  const scaleX = useTransform(
+    xVel,
+    [-850, 0, 850],
+    prefersReduced ? [1, 1, 1] : [1.13, 1, 1.13],
+  );
+  const scaleY = useTransform(
+    xVel,
+    [-850, 0, 850],
+    prefersReduced ? [1, 1, 1] : [0.94, 1, 0.94],
+  );
+
+  // Real-time GPU-accelerated blur-to-sharp & subtle optical scale as the capsule passes
+  const applyOpticalFocus = useCallback(
+    (curX: number, curW: number) => {
+      const rects = rectsRef.current;
+      if (rects.length === 0) return;
+      const lensCenter = curX + curW * 0.5;
+      const spread = Math.max(52, curW * 1.05);
+
+      for (const r of rects) {
+        const el = contentRefs.current[r.id];
+        if (!el) continue;
+        const dist = Math.abs(lensCenter - r.cx);
+        const focus = Math.max(0, 1 - dist / spread);
+        const eased = focus * focus * (3 - 2 * focus);
+
+        if (prefersReduced) {
+          el.style.transform = 'none';
+          el.style.filter = 'none';
+        } else {
+          const scale = 0.96 + eased * 0.065;
+          const blurPx = (1 - eased) * 0.55;
+          el.style.transform = `translate3d(0, 0, 0) scale(${scale.toFixed(3)})`;
+          el.style.filter = blurPx > 0.08 ? `blur(${blurPx.toFixed(2)}px)` : 'none';
+        }
+      }
+    },
+    [prefersReduced],
+  );
+
+  // Trigger approaching -> vibrant blue & departing -> soft ice-blue whenever activeTab changes
+  useEffect(() => {
+    if (prevTabRef.current === activeTab) return;
+    const leaving = prevTabRef.current;
+    prevTabRef.current = activeTab;
+
+    if (prefersReduced) {
+      setDepartingId(null);
+      setApproachingId(null);
+      setIsSettled(true);
+      return;
+    }
+
+    setDepartingId(leaving);
+    setApproachingId(activeTab);
+    setIsSettled(false);
+
+    if (leaveTimerRef.current !== null) window.clearTimeout(leaveTimerRef.current);
+    leaveTimerRef.current = window.setTimeout(() => {
+      setDepartingId(null);
+      leaveTimerRef.current = null;
+    }, 340);
+  }, [activeTab, prefersReduced]);
+
+  useEffect(() => {
+    return () => {
+      if (leaveTimerRef.current !== null) window.clearTimeout(leaveTimerRef.current);
+    };
+  }, []);
+
+  const measure = useCallback(
+    (snap = false) => {
+      const container = trackRef.current;
+      if (!container) return;
+      const baseLeft = container.getBoundingClientRect().left;
+      const next: TabRect[] = [];
+      container.querySelectorAll<HTMLButtonElement>('[data-tab-id]').forEach((btn) => {
+        const id = btn.dataset.tabId as PrimaryTabId | undefined;
+        if (!id) return;
+        const r = btn.getBoundingClientRect();
+        const x = r.left - baseLeft;
+        next.push({ id, x, w: r.width, cx: x + r.width * 0.5 });
+      });
+      rectsRef.current = next;
+
+      const target = next.find((t) => t.id === activeTab) ?? next[0];
+      if (!target) return;
+
+      if (snap || !readyRef.current || prefersReduced) {
+        springX.jump(target.x);
+        springW.jump(target.w);
+        rawX.set(target.x);
+        rawW.set(target.w);
+        readyRef.current = true;
+        applyOpticalFocus(target.x, target.w);
+        setIsSettled(true);
+        setApproachingId(null);
+      } else {
+        rawX.set(target.x);
+        rawW.set(target.w);
+      }
+    },
+    [activeTab, applyOpticalFocus, prefersReduced, rawW, rawX, springW, springX],
+  );
+
+  useLayoutEffect(() => {
+    measure(!readyRef.current);
+  }, [activeTab, measure]);
+
+  // Detect spring settle precisely to shift approaching vibrant blue -> crisp resting neutral
+  useEffect(() => {
+    const checkSettle = (curX: number) => {
+      const targetRect = rectsRef.current.find((t) => t.id === activeTab);
+      if (!targetRect) return;
+      const curW = springW.get();
+      applyOpticalFocus(curX, curW);
+
+      const close = Math.abs(curX - targetRect.x) < 1.2;
+      const slow = Math.abs(xVel.get()) < 16;
+      if (close && slow && !dragging) {
+        setIsSettled(true);
+        setApproachingId(null);
+      }
+    };
+
+    const unsubX = springX.on('change', checkSettle);
+    const unsubW = springW.on('change', (w) => applyOpticalFocus(springX.get(), w));
+    return () => {
+      unsubX();
+      unsubW();
+    };
+  }, [activeTab, applyOpticalFocus, dragging, springW, springX, xVel]);
+
+  useEffect(() => {
+    const container = trackRef.current;
+    if (!container) return;
+
+    const ro = new ResizeObserver(() => measure(true));
+    ro.observe(container);
+    const onResize = () => measure(true);
+    window.addEventListener('resize', onResize, { passive: true });
+    document.fonts?.ready?.then(() => measure(true));
+
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', onResize);
+    };
+  }, [measure]);
+
+  const findNearest = useCallback((cx: number): TabRect | null => {
+    const rects = rectsRef.current;
+    if (rects.length === 0) return null;
+    let best = rects[0];
+    let bestDist = Math.abs(cx - best.cx);
+    for (let i = 1; i < rects.length; i++) {
+      const d = Math.abs(cx - rects[i].cx);
+      if (d < bestDist) {
+        bestDist = d;
+        best = rects[i];
+      }
+    }
+    return best;
+  }, []);
+
+  const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0 && event.pointerType === 'mouse') return;
+    const container = trackRef.current;
+    if (!container || rectsRef.current.length === 0) return;
+
+    const btn = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>('[data-tab-id]');
+    const downId = (btn?.dataset.tabId as PrimaryTabId | undefined) ?? null;
+
+    container.setPointerCapture(event.pointerId);
+    dragStateRef.current = {
+      pointerId: event.pointerId,
+      startClientX: event.clientX,
+      moved: false,
+      downId,
+    };
+  };
+
+  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const state = dragStateRef.current;
+    if (state.pointerId !== event.pointerId) return;
+
+    const dx = event.clientX - state.startClientX;
+    if (!state.moved && Math.abs(dx) > 6) {
+      state.moved = true;
+      setDragging(true);
+      setIsSettled(false);
+      setDepartingId(activeTab);
+    }
+
+    if (!state.moved) return;
+
+    const container = trackRef.current;
+    const rects = rectsRef.current;
+    if (!container || rects.length === 0) return;
+
+    const first = rects[0];
+    const last = rects[rects.length - 1];
+    const baseLeft = container.getBoundingClientRect().left;
+    const curW = rawW.get() || first.w;
+    const minX = first.x;
+    const maxX = last.x + last.w - curW;
+    const desired = event.clientX - baseLeft - curW * 0.5;
+    const nextX = rubberBand(desired, minX, maxX);
+
+    rawX.set(nextX);
+    springX.jump(nextX);
+    applyOpticalFocus(nextX, curW);
+
+    const nearest = findNearest(nextX + curW * 0.5);
+    if (nearest) {
+      setDragTargetId(nearest.id);
+      if (nearest.id !== activeTab) {
+        setDepartingId(activeTab);
+        setApproachingId(nearest.id);
+      }
+      if (Math.abs(rawW.get() - nearest.w) > 0.5) {
+        rawW.set(nearest.w);
+      }
+    }
+  };
+
+  const finishPointer = (event: React.PointerEvent<HTMLDivElement>) => {
+    const state = dragStateRef.current;
+    if (state.pointerId !== event.pointerId) return;
+
+    const container = trackRef.current;
+    if (container?.hasPointerCapture(event.pointerId)) {
+      container.releasePointerCapture(event.pointerId);
+    }
+
+    const wasDrag = state.moved;
+    const downId = state.downId;
+    dragStateRef.current = {
+      pointerId: null,
+      startClientX: 0,
+      moved: false,
+      downId: null,
+    };
+    setDragging(false);
+    setDragTargetId(null);
+
+    if (wasDrag) {
+      const target = findNearest(springX.get() + springW.get() * 0.5);
+      if (target) {
+        if (target.id === activeTab) {
+          setDepartingId(null);
+          setApproachingId(null);
+        } else {
+          setDepartingId(activeTab);
+          setApproachingId(target.id);
+          setIsSettled(false);
+          if (leaveTimerRef.current !== null) window.clearTimeout(leaveTimerRef.current);
+          leaveTimerRef.current = window.setTimeout(() => setDepartingId(null), 340);
+        }
+        rawX.set(target.x);
+        rawW.set(target.w);
+        onSelectTab(target.id);
+      }
+      return;
+    }
+
+    if (downId) {
+      if (downId !== activeTab) {
+        setDepartingId(activeTab);
+        setApproachingId(downId);
+        setIsSettled(false);
+        if (leaveTimerRef.current !== null) window.clearTimeout(leaveTimerRef.current);
+        leaveTimerRef.current = window.setTimeout(() => setDepartingId(null), 340);
+      }
+      const targetRect = rectsRef.current.find((t) => t.id === downId);
+      if (targetRect) {
+        rawX.set(targetRect.x);
+        rawW.set(targetRect.w);
+      }
+      onSelectTab(downId);
+    }
+  };
+
+  const resolveTabColorState = (
+    id: PrimaryTabId,
+  ): 'approaching' | 'settled' | 'leaving' | 'inactive' => {
+    // Dragging over a tab lights it up in vibrant blue
+    if (dragging && dragTargetId === id) {
+      return 'approaching';
+    }
+    // Approaching / gliding toward this tab -> vibrant blue
+    if (approachingId === id && !isSettled) {
+      return 'approaching';
+    }
+    // Hovering an inactive tab -> vibrant blue preview
+    if (hoveredId === id && id !== activeTab && !dragging) {
+      return 'approaching';
+    }
+    // Leaving previous tab -> soft ice-blue tint while fading away
+    if (departingId === id && id !== (dragTargetId ?? activeTab)) {
+      return 'leaving';
+    }
+    // Settled active tab -> crisp normal neutral color
+    if (id === activeTab && isSettled && !dragging) {
+      return 'settled';
+    }
+    return 'inactive';
+  };
 
   return (
-    <motion.button
-      type="button"
-      data-nav-id={id}
-      data-pressed={pressed}
-      onClick={() => onSelect(id)}
-      onPointerEnter={onHover ? () => onHover(id) : undefined}
-      aria-current={isActive ? 'location' : undefined}
-      aria-label={compact && id === 'home' ? 'Home — glide to About' : label}
-      whileTap={prefersReduced ? undefined : { scale: 0.9 }}
-      transition={FOCUS_SPRING}
-      className={
-        compact
-          ? 'relative z-10 flex h-12 min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-1 overflow-hidden rounded-[18px] px-0.5 whitespace-nowrap select-none'
-          : 'relative z-10 flex h-10 shrink-0 cursor-pointer items-center gap-2 overflow-hidden rounded-full px-3.5 text-[13px] font-medium whitespace-nowrap select-none'
-      }
-      {...handlers}
+    <div
+      ref={trackRef}
+      style={{ touchAction: 'none' }}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={finishPointer}
+      onPointerCancel={finishPointer}
+      onPointerLeave={() => setHoveredId(null)}
+      className={`relative flex items-center select-none ${
+        compact ? 'w-full justify-between' : 'gap-0.5'
+      }`}
     >
-      {rippleNodes}
+      {/* Floating Raised Liquid Glass Capsule */}
+      <motion.span
+        aria-hidden="true"
+        data-dragging={dragging}
+        style={{
+          x: springX,
+          width: springW,
+          scaleX,
+          scaleY,
+          transformOrigin: '50% 50%',
+        }}
+        className={`ios-liquid-capsule pointer-events-none absolute top-0 left-0 rounded-full will-change-transform ${
+          compact ? 'h-11' : 'h-10'
+        }`}
+      />
 
-      {compact ? (
-        <>
-          <span
-            className={`relative z-10 flex items-center justify-center transition-colors duration-200 ${
-              isActive
-                ? 'text-[var(--accent-ink)]'
-                : 'text-[var(--text-secondary)]'
-            }`}
+      {PRIMARY_TABS.map(({ id, label, Icon }) => {
+        const isActive = activeTab === id;
+        const colorState = resolveTabColorState(id);
+        const textColor = getLabelColor(colorState, isDark);
+
+        return (
+          <button
+            key={id}
+            type="button"
+            data-tab-id={id}
+            aria-current={isActive ? 'location' : undefined}
+            aria-label={label}
+            onPointerEnter={(e) => {
+              if (e.pointerType === 'mouse') setHoveredId(id);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onSelectTab(id);
+              }
+            }}
+            className={
+              compact
+                ? 'relative z-10 flex h-11 min-w-0 flex-1 cursor-pointer items-center justify-center rounded-full px-3 whitespace-nowrap focus-visible:outline-offset-[-2px]'
+                : 'relative z-10 flex h-10 shrink-0 cursor-pointer items-center rounded-full px-5 text-[13.5px] font-medium whitespace-nowrap'
+            }
           >
-            <Icon className="h-[17px] w-[17px]" />
-          </span>
-          <span
-            className={`relative z-10 text-[9.5px] leading-none font-medium tracking-[0.01em] transition-colors duration-200 ${
-              isActive
-                ? 'text-[var(--text-primary)]'
-                : 'text-[var(--text-secondary)]'
-            }`}
-          >
-            {label === 'Experience' ? 'Exp.' : label}
-          </span>
-        </>
-      ) : (
-        <span
-          className={`relative z-10 flex items-center gap-2 transition-colors duration-200 ${
-            isActive
-              ? 'text-[var(--text-primary)] dark:text-[#EAF6FF]'
-              : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-          }`}
-        >
-          <span
-            className="lens-droplet h-6 w-6 rounded-full"
-            data-active={isActive}
-          >
-            <Icon
-              className={`h-[13.5px] w-[13.5px] transition-colors duration-200 ${
-                isActive ? 'text-[var(--accent-ink)]' : 'text-current'
+            <span
+              ref={(el) => {
+                contentRefs.current[id] = el;
+              }}
+              style={{
+                color: textColor,
+                transition: 'color 260ms cubic-bezier(0.22, 1, 0.36, 1)',
+              }}
+              className={`flex items-center justify-center gap-2 will-change-transform ${
+                compact ? 'text-[13px] font-semibold tracking-[-0.01em]' : ''
               }`}
-            />
-          </span>
-          <span className="whitespace-nowrap">{label}</span>
-        </span>
-      )}
-    </motion.button>
+            >
+              <Icon className={compact ? 'h-[15px] w-[15px]' : 'h-[14.5px] w-[14.5px]'} />
+              <span>{label}</span>
+            </span>
+          </button>
+        );
+      })}
+    </div>
   );
 }
 
@@ -146,143 +545,26 @@ export function LiquidGlassNav({
   audio,
 }: LiquidGlassNavProps) {
   const prefersReduced = useReducedMotion();
-  const desktopDockRef = useRef<HTMLDivElement>(null);
-  const mobileDockRef = useRef<HTMLElement>(null);
-  const dockShell = useOpticalInteraction<HTMLElement>();
-
-  const [hoveredId, setHoveredId] = useState<NavSectionId | null>(null);
-  const [desktopRects, setDesktopRects] = useState<Partial<Record<NavSectionId, DropletRect>>>({});
-  const [mobileRects, setMobileRects] = useState<Partial<Record<NavSectionId, DropletRect>>>({});
-
-  const measureDock = useCallback(
-    (
-      container: HTMLElement | null,
-      setter: React.Dispatch<React.SetStateAction<Partial<Record<NavSectionId, DropletRect>>>>,
-    ) => {
-      if (!container) return;
-      const baseRect = container.getBoundingClientRect();
-      const next: Partial<Record<NavSectionId, DropletRect>> = {};
-      container.querySelectorAll<HTMLButtonElement>('[data-nav-id]').forEach((btn) => {
-        const id = btn.dataset.navId as NavSectionId | undefined;
-        if (!id) return;
-        const r = btn.getBoundingClientRect();
-        next[id] = { x: r.left - baseRect.left, w: r.width };
-      });
-      setter(next);
-    },
-    [],
-  );
-
-  useLayoutEffect(() => {
-    measureDock(desktopDockRef.current, setDesktopRects);
-    measureDock(mobileDockRef.current, setMobileRects);
-  }, [activeSection, measureDock]);
-
-  useEffect(() => {
-    const onResize = () => {
-      measureDock(desktopDockRef.current, setDesktopRects);
-      measureDock(mobileDockRef.current, setMobileRects);
-    };
-    window.addEventListener('resize', onResize, { passive: true });
-    return () => window.removeEventListener('resize', onResize);
-  }, [measureDock]);
-
-  // On phone, tapping the Home icon glides smoothly into About in Apple Liquid Glass style
-  // (tapping the top-left "Abhay S" pill always returns smoothly to the top Hero)
-  const handleMobileNavSelect = useCallback(
-    (id: NavSectionId) => {
-      if (id === 'home') {
-        onSelect('about');
-        return;
-      }
-      onSelect(id);
-    },
-    [onSelect],
-  );
-
-  const activeDesktop = desktopRects[activeSection];
-  const hoverDesktop = hoveredId ? desktopRects[hoveredId] : null;
-  const activeMobile = mobileRects[activeSection];
-
-  const isDark = theme === 'dark';
+  const activeTab = mapToPrimaryTab(activeSection);
 
   return (
     <>
-      {/* Desktop Floating Liquid Glass Droplet Dock */}
+      {/* Desktop Floating iOS-style 3-Tab Liquid Glass Bottom Bar */}
       <div className="pointer-events-none fixed inset-x-0 bottom-5 z-40 hidden justify-center px-4 md:flex">
         <motion.nav
           aria-label="Primary navigation"
-          initial={prefersReduced ? false : { opacity: 0, y: 24, scale: 0.95 }}
+          initial={prefersReduced ? false : { opacity: 0, y: 22, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.58, delay: 0.22, ease: APPLE_EASE }}
-          data-pressed={dockShell.pressed}
-          className="lens-glass pointer-events-auto relative flex items-center rounded-full px-2 py-1.5"
-          onPointerMove={dockShell.handlers.onPointerMove}
-          onPointerDown={dockShell.handlers.onPointerDown}
-          onPointerUp={dockShell.handlers.onPointerUp}
-          onPointerCancel={dockShell.handlers.onPointerCancel}
-          onPointerLeave={() => {
-            dockShell.handlers.onPointerLeave();
-            setHoveredId(null);
-          }}
+          transition={{ duration: 0.54, delay: 0.16, ease: APPLE_EASE }}
+          className="ios-liquid-track pointer-events-auto relative flex items-center rounded-full p-1.5"
         >
           <span className="lens-refract-ring" aria-hidden="true" />
-          <span className="lens-specular" aria-hidden="true" />
 
-          {/* Gooey Merging Glass Droplet Stage (separate from crisp icons/text) */}
-          <div ref={desktopDockRef} className="relative flex items-center gap-0.5">
-            <div className="gooey-bridge-layer" aria-hidden="true">
-              {activeDesktop && (
-                <motion.span
-                  initial={false}
-                  animate={{ x: activeDesktop.x, width: activeDesktop.w }}
-                  transition={prefersReduced ? { duration: 0 } : FOCUS_SPRING}
-                  className="absolute top-0 left-0 h-10 rounded-full"
-                  style={{
-                    background: isDark
-                      ? 'rgba(125, 211, 252, 0.22)'
-                      : 'rgba(16, 22, 32, 0.1)',
-                  }}
-                />
-              )}
-
-              {hoverDesktop && hoveredId !== activeSection && (
-                <motion.span
-                  initial={false}
-                  animate={{
-                    x: hoverDesktop.x,
-                    width: hoverDesktop.w,
-                    opacity: 1,
-                    scale: 1,
-                  }}
-                  exit={{ opacity: 0, scale: 0.85 }}
-                  transition={
-                    prefersReduced
-                      ? { duration: 0 }
-                      : { type: 'spring', stiffness: 360, damping: 28, mass: 0.7 }
-                  }
-                  className="absolute top-0 left-0 h-10 rounded-full"
-                  style={{
-                    background: isDark
-                      ? 'rgba(125, 211, 252, 0.14)'
-                      : 'rgba(16, 22, 32, 0.065)',
-                  }}
-                />
-              )}
-            </div>
-
-            {NAV_ITEMS.map((item) => (
-              <NavButtonRipple
-                key={item.id}
-                id={item.id}
-                label={item.label}
-                Icon={SECTION_ICONS[item.id]}
-                isActive={activeSection === item.id}
-                onSelect={onSelect}
-                onHover={setHoveredId}
-              />
-            ))}
-          </div>
+          <LiquidGlassPillTrack
+            activeTab={activeTab}
+            onSelectTab={onSelect}
+            theme={theme}
+          />
 
           <span
             aria-hidden="true"
@@ -304,7 +586,7 @@ export function LiquidGlassNav({
         </motion.nav>
       </div>
 
-      {/* Mobile Minimal Top Bar (Safe-area aware, brand left + crisp control droplets right) */}
+      {/* Mobile Minimal Safe-Area Top Bar */}
       <header className="mobile-top-safe pointer-events-none fixed inset-x-0 z-40 flex items-center justify-between px-3.5 md:hidden">
         <motion.button
           type="button"
@@ -313,7 +595,7 @@ export function LiquidGlassNav({
           animate={{ opacity: 1, y: 0 }}
           whileTap={prefersReduced ? undefined : { scale: 0.94 }}
           transition={FOCUS_SPRING}
-          className="lens-glass pointer-events-auto relative flex h-10 cursor-pointer items-center overflow-hidden rounded-full px-4 text-[13.5px] font-semibold tracking-[-0.01em] whitespace-nowrap text-[var(--text-primary)]"
+          className="ios-liquid-track pointer-events-auto relative flex h-10 cursor-pointer items-center overflow-hidden rounded-full px-4 text-[13.5px] font-semibold tracking-[-0.01em] whitespace-nowrap text-[var(--text-primary)]"
           aria-label="Scroll to top — Abhay S"
         >
           <span className="lens-refract-ring" aria-hidden="true" />
@@ -339,40 +621,23 @@ export function LiquidGlassNav({
         </motion.div>
       </header>
 
-      {/* Mobile Floating Bottom Optical Droplet Dock (centered via flex wrapper to prevent transform collisions) */}
-      <div className="mobile-nav-safe pointer-events-none fixed inset-x-0 z-40 flex justify-center px-3 md:hidden">
+      {/* Mobile Floating iOS Camera-style 3-Tab Liquid Glass Bottom Pill Bar */}
+      <div className="mobile-nav-safe pointer-events-none fixed inset-x-0 z-40 flex justify-center px-4 md:hidden">
         <motion.nav
-          ref={mobileDockRef}
           aria-label="Mobile navigation"
-          initial={prefersReduced ? false : { opacity: 0, y: 24, scale: 0.95 }}
+          initial={prefersReduced ? false : { opacity: 0, y: 22, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.5, delay: 0.18, ease: APPLE_EASE }}
-          className="lens-glass pointer-events-auto relative flex w-full max-w-[420px] items-center justify-between rounded-[24px] px-1 py-1"
+          transition={{ duration: 0.5, delay: 0.14, ease: APPLE_EASE }}
+          className="ios-liquid-track pointer-events-auto relative flex w-full max-w-[348px] items-center rounded-full p-1.5"
         >
           <span className="lens-refract-ring" aria-hidden="true" />
 
-          {/* Active droplet indicator */}
-          {activeMobile && (
-            <motion.span
-              aria-hidden="true"
-              initial={false}
-              animate={{ x: activeMobile.x, width: activeMobile.w }}
-              transition={prefersReduced ? { duration: 0 } : FOCUS_SPRING}
-              className="nav-pill-surface pointer-events-none absolute top-1 left-0 h-12 rounded-[18px]"
-            />
-          )}
-
-          {NAV_ITEMS.map((item) => (
-            <NavButtonRipple
-              key={item.id}
-              id={item.id}
-              label={item.label}
-              Icon={SECTION_ICONS[item.id]}
-              isActive={activeSection === item.id}
-              onSelect={handleMobileNavSelect}
-              compact
-            />
-          ))}
+          <LiquidGlassPillTrack
+            activeTab={activeTab}
+            onSelectTab={onSelect}
+            theme={theme}
+            compact
+          />
         </motion.nav>
       </div>
     </>

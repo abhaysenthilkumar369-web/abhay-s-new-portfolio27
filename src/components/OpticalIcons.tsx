@@ -326,4 +326,65 @@ export function IconFlaskOptics(props: OpticalIconProps) {
   );
 }
 
+/* ── Additional Cohesive Skill Item Icons ── */
+
+export function IconLightCurve(props: OpticalIconProps) {
+  return (
+    <svg {...BASE} {...props}>
+      <path d="M3.5 9h4.6l1.9 7.2h4l1.9-7.2h4.6" />
+      <path d="M3.5 18.5h17" strokeOpacity="0.38" />
+    </svg>
+  );
+}
+
+export function IconWaveLayer(props: OpticalIconProps) {
+  return (
+    <svg {...BASE} {...props}>
+      <path d="M3.5 9.2c2.2-2.2 4.6-2.2 6.8 0s4.6 2.2 6.8 0c1.1-1.1 2.2-1.6 3.4-1.6" />
+      <path d="M3.5 14.8c2.2-2.2 4.6-2.2 6.8 0s4.6 2.2 6.8 0c1.1-1.1 2.2-1.6 3.4-1.6" strokeOpacity="0.6" />
+    </svg>
+  );
+}
+
+export function IconChipMicro(props: OpticalIconProps) {
+  return (
+    <svg {...BASE} {...props}>
+      <rect x="7.2" y="7.2" width="9.6" height="9.6" rx="2" />
+      <rect x="10.2" y="10.2" width="3.6" height="3.6" rx="0.8" strokeOpacity="0.65" />
+      <path d="M9.6 4.2v3M14.4 4.2v3M9.6 16.8v3M14.4 16.8v3M4.2 9.6h3M4.2 14.4h3M16.8 9.6h3M16.8 14.4h3" strokeOpacity="0.72" />
+    </svg>
+  );
+}
+
+export function IconGitNodes(props: OpticalIconProps) {
+  return (
+    <svg {...BASE} {...props}>
+      <circle cx="7" cy="6.5" r="2" />
+      <circle cx="7" cy="17.5" r="2" />
+      <circle cx="17" cy="9.5" r="2" />
+      <path d="M7 8.5v7M9 17.5c4.5 0 8-2.2 8-6" strokeOpacity="0.8" />
+    </svg>
+  );
+}
+
+export function IconDataStack(props: OpticalIconProps) {
+  return (
+    <svg {...BASE} {...props}>
+      <ellipse cx="12" cy="7.2" rx="7.2" ry="2.6" />
+      <path d="M4.8 7.2v9.6c0 1.44 3.22 2.6 7.2 2.6s7.2-1.16 7.2-2.6V7.2" />
+      <path d="M4.8 12c0 1.44 3.22 2.6 7.2 2.6s7.2-1.16 7.2-2.6" strokeOpacity="0.62" />
+    </svg>
+  );
+}
+
+export function IconTelescopeLens(props: OpticalIconProps) {
+  return (
+    <svg {...BASE} {...props}>
+      <path d="M4.8 12.8L17.4 6.2l2.1 4-12.6 6.6-2.1-4z" />
+      <path d="M12.2 14.2v6M8.8 20.2h6.8M12.2 14.2l-3.4 6M12.2 14.2l3.4 6" strokeOpacity="0.72" />
+    </svg>
+  );
+}
+
+
 

@@ -417,6 +417,133 @@
       0 0 0 1px rgba(255, 255, 255, 0.12);
   }
 
+  /* ── Apple iOS Camera-inspired Liquid Glass Navigation Track & Lens Capsule ── */
+  .ios-liquid-track {
+    position: relative;
+    background: linear-gradient(
+      180deg,
+      rgba(22, 26, 35, 0.72) 0%,
+      rgba(10, 13, 19, 0.78) 100%
+    );
+    backdrop-filter: blur(22px) saturate(185%);
+    -webkit-backdrop-filter: blur(22px) saturate(185%);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.18) inset,
+      0 -1px 0 rgba(255, 255, 255, 0.04) inset,
+      0 22px 54px -14px rgba(0, 0, 0, 0.85),
+      0 0 0 1px rgba(255, 255, 255, 0.12);
+  }
+
+  :root:not(.dark) .ios-liquid-track {
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.76) 0%,
+      rgba(239, 243, 249, 0.72) 100%
+    );
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.96) inset,
+      0 -1px 0 rgba(17, 19, 24, 0.03) inset,
+      0 18px 46px -14px rgba(17, 19, 24, 0.2),
+      0 0 0 1px rgba(17, 19, 24, 0.08);
+  }
+
+  .ios-liquid-capsule {
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.24) 0%,
+      rgba(255, 255, 255, 0.11) 48%,
+      rgba(125, 211, 252, 0.12) 100%
+    );
+    box-shadow:
+      0 1px 0.5px rgba(255, 255, 255, 0.48) inset,
+      0 -1px 1px rgba(0, 0, 0, 0.28) inset,
+      0 0 0 1px rgba(255, 255, 255, 0.2),
+      0 6px 18px -6px rgba(0, 0, 0, 0.6);
+  }
+
+  :root:not(.dark) .ios-liquid-capsule {
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.96) 0%,
+      rgba(244, 248, 253, 0.88) 100%
+    );
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 1) inset,
+      0 -1px 1px rgba(17, 19, 24, 0.05) inset,
+      0 0 0 1px rgba(17, 19, 24, 0.07),
+      0 6px 16px -6px rgba(17, 19, 24, 0.18);
+  }
+
+  .ios-liquid-capsule[data-dragging='true'] {
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.3) 0%,
+      rgba(255, 255, 255, 0.14) 50%,
+      rgba(125, 211, 252, 0.18) 100%
+    );
+    box-shadow:
+      0 1px 1px rgba(255, 255, 255, 0.62) inset,
+      0 -1px 1px rgba(0, 0, 0, 0.3) inset,
+      0 0 0 1px rgba(255, 255, 255, 0.28),
+      0 10px 26px -6px rgba(0, 0, 0, 0.72);
+  }
+
+  :root:not(.dark) .ios-liquid-capsule[data-dragging='true'] {
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 1) inset,
+      0 0 0 1px rgba(2, 132, 199, 0.2),
+      0 10px 24px -6px rgba(17, 19, 24, 0.22);
+  }
+
+  /* ── Seamless Frosted Glass Form Inputs (Contact Pane) ── */
+  .glass-input {
+    width: 100%;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.045);
+    color: var(--text-primary);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset;
+    transition:
+      border-color 220ms var(--focus-ease),
+      background-color 220ms var(--focus-ease),
+      box-shadow 220ms var(--focus-ease);
+  }
+
+  .glass-input::placeholder {
+    color: var(--text-tertiary);
+  }
+
+  .glass-input:hover {
+    border-color: rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.065);
+  }
+
+  .glass-input:focus {
+    outline: none;
+    border-color: rgba(125, 211, 252, 0.58);
+    background: rgba(255, 255, 255, 0.075);
+    box-shadow:
+      0 0 0 3px rgba(125, 211, 252, 0.14),
+      0 1px 0 rgba(255, 255, 255, 0.12) inset;
+  }
+
+  :root:not(.dark) .glass-input {
+    border-color: rgba(17, 19, 24, 0.1);
+    background: rgba(255, 255, 255, 0.72);
+    box-shadow: 0 1px 2px rgba(17, 19, 24, 0.04) inset;
+  }
+
+  :root:not(.dark) .glass-input:hover {
+    border-color: rgba(17, 19, 24, 0.18);
+    background: rgba(255, 255, 255, 0.88);
+  }
+
+  :root:not(.dark) .glass-input:focus {
+    border-color: rgba(2, 132, 199, 0.52);
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+  }
+
   .preview-scrim {
     backdrop-filter: blur(18px) saturate(135%);
     -webkit-backdrop-filter: blur(18px) saturate(135%);

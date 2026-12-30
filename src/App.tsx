@@ -1,6 +1,7 @@
 import { MotionConfig } from 'framer-motion';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { About } from './components/About';
+import { AudioAutoplayPrompt } from './components/AudioAutoplayPrompt';
 import { Contact } from './components/Contact';
 import { Experience } from './components/Experience';
 import { Hero } from './components/Hero';
@@ -94,6 +95,8 @@ export default function App() {
           onToggleStars={toggleStars}
           audio={audio}
         />
+
+        <AudioAutoplayPrompt audio={audio} />
 
         <main id="main-content" className="relative z-10">
           <Hero theme={theme} onContactClick={() => selectSection('contact')} />

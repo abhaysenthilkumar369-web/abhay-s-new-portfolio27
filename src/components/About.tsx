@@ -23,7 +23,7 @@ export function About() {
                 id="about-heading"
                 className="text-[28px] leading-[1.15] font-semibold tracking-[-0.03em] text-[var(--text-primary)] sm:text-[32px]"
               >
-                Research Profile
+                Profile
               </h2>
 
               <div className="mt-7 hidden items-center gap-3 md:flex">

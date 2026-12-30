@@ -26,7 +26,7 @@ export const PROFILE = {
     ipr: '/assets/ipr-logo.webp',
   },
   aboutCopy:
-    'Third-year B.Sc. (Hons) Physics researcher specializing in space physics, observational astrophysics, and Atmospheric science. I build interactive computational simulations, analyze astrophysical, experimental datasets, and prototype sensor hardware.',
+    'Third-year B.Sc. (Hons) Physics undergraduate focusing on space physics, observational astrophysics, and atmospheric science. My work involves building interactive computational simulations, analyzing astrophysical and experimental datasets, and prototyping sensor hardware.',
 } as const;
 
 export interface ProjectItem {

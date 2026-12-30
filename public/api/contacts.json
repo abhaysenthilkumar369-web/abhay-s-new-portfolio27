@@ -1,0 +1,42 @@
+{
+  "form": {
+    "title": "Send a Message",
+    "description": "Have an inquiry about an internship opportunity, project collaboration, or quick question? Drop it here and I'll get back to you.",
+    "url": "https://docs.google.com/forms/d/e/1FAIpQLSeaA68Q-xwc9rxzohxcnioGJdvTSKAHXIdGejL_BE2oFUiJBw/viewform?usp=publish-editor",
+    "embedUrl": "https://docs.google.com/forms/d/e/1FAIpQLSeaA68Q-xwc9rxzohxcnioGJdvTSKAHXIdGejL_BE2oFUiJBw/viewform?embedded=true"
+  },
+  "channels": [
+    {
+      "id": "email",
+      "ariaLabel": "Send an email",
+      "href": "mailto:abhaysenthilkumar369@gmail.com",
+      "webComposeHref": "https://mail.google.com/mail/?view=cm&fs=1&to=abhaysenthilkumar369@gmail.com",
+      "copyValue": "abhaysenthilkumar369@gmail.com",
+      "external": false
+    },
+    {
+      "id": "whatsapp",
+      "ariaLabel": "Open WhatsApp chat",
+      "href": "https://wa.me/918921927539",
+      "external": true
+    },
+    {
+      "id": "phone",
+      "ariaLabel": "Place a phone call",
+      "href": "tel:+918921927539",
+      "external": false
+    },
+    {
+      "id": "linkedin",
+      "ariaLabel": "Visit LinkedIn profile",
+      "href": "https://www.linkedin.com/in/abhay-s-422965336/",
+      "external": true
+    },
+    {
+      "id": "github",
+      "ariaLabel": "Visit GitHub profile",
+      "href": "https://github.com/abhaysenthilkumar369-web",
+      "external": true
+    }
+  ]
+}

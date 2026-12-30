@@ -1,0 +1,264 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --bg: #fbfbfd;
+    --bg-elevated: #ffffff;
+    --surface: #f5f5f7;
+    --surface-card: #ffffff;
+    --surface-glass: rgba(255, 255, 255, 0.78);
+    --surface-glass-strong: rgba(255, 255, 255, 0.9);
+    --surface-dock: rgba(255, 255, 255, 0.8);
+    --text-primary: #111111;
+    --text-secondary: #595e66;
+    --text-tertiary: #616670;
+    --border-subtle: rgba(17, 17, 17, 0.08);
+    --border-strong: rgba(17, 17, 17, 0.14);
+    --accent: #7dd3fc;
+    --accent-ink: #0369a1;
+    --accent-soft: rgba(125, 211, 252, 0.18);
+    --accent-border: rgba(2, 132, 199, 0.28);
+    --pill-bg: rgba(17, 17, 17, 0.075);
+    --pill-highlight: rgba(255, 255, 255, 0.92);
+    --shadow-card: 0 1px 2px rgba(17, 17, 17, 0.03), 0 12px 30px -18px rgba(17, 17, 17, 0.09);
+    --shadow-glass: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 10px 28px -12px rgba(17, 17, 17, 0.11), 0 0 0 1px rgba(17, 17, 17, 0.07);
+    --shadow-dock:
+      0 1px 0 rgba(255, 255, 255, 0.95) inset,
+      0 -1px 0 rgba(17, 17, 17, 0.03) inset,
+      0 18px 42px -14px rgba(17, 17, 17, 0.14),
+      0 0 0 1px rgba(17, 17, 17, 0.08);
+    --theme-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    color-scheme: light;
+  }
+
+  .dark {
+    --bg: #080b10;
+    --bg-elevated: #0d121a;
+    --surface: #111820;
+    --surface-card: #111820;
+    --surface-glass: rgba(17, 24, 32, 0.76);
+    --surface-glass-strong: rgba(17, 24, 32, 0.88);
+    --surface-dock: rgba(15, 22, 31, 0.78);
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --text-tertiary: #8494a7;
+    --border-subtle: rgba(255, 255, 255, 0.1);
+    --border-strong: rgba(255, 255, 255, 0.18);
+    --accent: #7dd3fc;
+    --accent-ink: #7dd3fc;
+    --accent-soft: rgba(125, 211, 252, 0.12);
+    --accent-border: rgba(125, 211, 252, 0.34);
+    --pill-bg: rgba(125, 211, 252, 0.14);
+    --pill-highlight: rgba(125, 211, 252, 0.24);
+    --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 16px 36px -22px rgba(0, 0, 0, 0.68);
+    --shadow-glass: 0 1px 0 rgba(255, 255, 255, 0.14) inset, 0 14px 36px -14px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(255, 255, 255, 0.1);
+    --shadow-dock:
+      0 1px 0 rgba(255, 255, 255, 0.16) inset,
+      0 -1px 0 rgba(125, 211, 252, 0.08) inset,
+      0 22px 48px -14px rgba(0, 0, 0, 0.8),
+      0 0 0 1px rgba(255, 255, 255, 0.11);
+    color-scheme: dark;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+    background-color: var(--bg);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text-primary);
+    transition: background-color 280ms var(--theme-ease), color 280ms var(--theme-ease);
+    overflow-x: clip;
+    min-height: 100svh;
+  }
+
+  ::selection {
+    background-color: rgba(125, 211, 252, 0.34);
+    color: var(--text-primary);
+  }
+
+  /* Eliminate 300ms tap delay on mobile devices */
+  button,
+  a {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+}
+
+.font-editorial {
+  font-family: "Newsreader", Georgia, "Times New Roman", serif;
+  font-optical-sizing: auto;
+}
+
+.font-mono-tech {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* Lightweight hardware-accelerated Liquid Glass for floating nav only */
+.liquid-glass {
+  background: var(--surface-glass);
+  backdrop-filter: blur(12px) saturate(125%);
+  -webkit-backdrop-filter: blur(12px) saturate(125%);
+  box-shadow: var(--shadow-glass);
+  transform: translate3d(0, 0, 0);
+}
+
+/* Crisp alpha-composited button surface — avoids stacked backdrop-filter repaints */
+.glass-button {
+  background: var(--surface-glass-strong);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.55) inset, 0 6px 18px -12px rgba(17, 17, 17, 0.16);
+}
+
+.dark .glass-button {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.1) inset, 0 8px 20px -12px rgba(0, 0, 0, 0.65);
+}
+
+/* Premium bottom Liquid Glass icon dock */
+.liquid-glass-dock {
+  background: var(--surface-dock);
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  box-shadow: var(--shadow-dock);
+  transform: translate3d(0, 0, 0);
+}
+
+.dock-icon-tile {
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(17, 17, 17, 0.06);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.92) inset;
+  transition: transform 200ms var(--theme-ease), background-color 200ms var(--theme-ease), border-color 200ms var(--theme-ease);
+}
+
+.dark .dock-icon-tile {
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.1) inset;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dock-icon-tile:hover {
+    transform: translate3d(0, -3px, 0) scale(1.06);
+    background: rgba(125, 211, 252, 0.16);
+    border-color: var(--accent-border);
+  }
+}
+
+.dock-icon-tile:active {
+  transform: translate3d(0, 0, 0) scale(0.94);
+}
+
+/* Static shadow card — zero box-shadow animation on hover/scroll */
+.surface-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+  contain: layout style paint;
+}
+
+.contain-section {
+  contain: layout style;
+}
+
+.contain-paint {
+  contain: layout style paint;
+}
+
+/* Subtle static specular hairline inside active nav pill */
+.nav-pill-surface {
+  background: var(--pill-bg);
+  box-shadow:
+    0 1px 0 var(--pill-highlight) inset,
+    0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.dark .nav-pill-surface {
+  background: rgba(125, 211, 252, 0.14);
+  box-shadow:
+    0 1px 0 rgba(125, 211, 252, 0.25) inset,
+    0 0 0 1px rgba(125, 211, 252, 0.22);
+}
+
+/* Pre-blurred static overlay scrim — animated strictly via opacity (GPU composited) */
+.preview-scrim {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.mobile-nav-safe {
+  bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+/* Subtle static coordinate grid */
+.scientific-grid {
+  background-image:
+    linear-gradient(to right, rgba(125, 211, 252, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(125, 211, 252, 0.06) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.light-scientific-grid {
+  background-image:
+    linear-gradient(to right, rgba(17, 17, 17, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 17, 17, 0.045) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.dark .light-scientific-grid {
+  background-image:
+    linear-gradient(to right, rgba(125, 211, 252, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(125, 211, 252, 0.055) 1px, transparent 1px);
+}
+
+/* Pure GPU transform orbit animation (disabled on touch & reduced motion) */
+@keyframes subtleOrbitSpin {
+  from {
+    transform: rotate(0deg) translateZ(0);
+  }
+  to {
+    transform: rotate(360deg) translateZ(0);
+  }
+}
+
+.animate-orbit-slow {
+  animation: subtleOrbitSpin 72s linear infinite;
+}
+
+/* Disable continuous decorative animations and hover lifts on touch devices */
+@media (hover: none) {
+  .animate-orbit-slow {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-orbit-slow {
+    animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

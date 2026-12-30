@@ -239,3 +239,51 @@ export function IconContactGitHub(props: OpticalIconProps) {
     </svg>
   );
 }
+
+/* ── Ambient Audio Control Icons ── */
+
+export function IconAudioHigh(props: OpticalIconProps) {
+  return (
+    <svg {...BASE} {...props}>
+      <path d="M11 5.5L6.5 9.2H3.8v5.6h2.7L11 18.5V5.5z" />
+      <path d="M14.8 9.1a4.2 4.2 0 0 1 0 5.8" strokeOpacity="0.88" />
+      <path d="M17.8 6.4a8 8 0 0 1 0 11.2" strokeOpacity="0.58" />
+    </svg>
+  );
+}
+
+export function IconAudioLow(props: OpticalIconProps) {
+  return (
+    <svg {...BASE} {...props}>
+      <path d="M11 5.5L6.5 9.2H3.8v5.6h2.7L11 18.5V5.5z" />
+      <path d="M15 9.2a4.1 4.1 0 0 1 0 5.6" strokeOpacity="0.88" />
+    </svg>
+  );
+}
+
+export function IconAudioMuted(props: OpticalIconProps) {
+  return (
+    <svg {...BASE} {...props}>
+      <path d="M11 5.5L6.5 9.2H3.8v5.6h2.7L11 18.5V5.5z" strokeOpacity="0.7" />
+      <path d="M15.2 9.5l5 5M20.2 9.5l-5 5" />
+    </svg>
+  );
+}
+
+export function IconAudioPlay(props: OpticalIconProps) {
+  return (
+    <svg {...BASE} {...props}>
+      <path d="M7.5 5.8l11 6.2-11 6.2V5.8z" fill="currentColor" fillOpacity="0.18" />
+    </svg>
+  );
+}
+
+export function IconAudioPause(props: OpticalIconProps) {
+  return (
+    <svg {...BASE} {...props}>
+      <rect x="6.8" y="5.5" width="3.6" height="13" rx="1.2" />
+      <rect x="13.6" y="5.5" width="3.6" height="13" rx="1.2" />
+    </svg>
+  );
+}
+

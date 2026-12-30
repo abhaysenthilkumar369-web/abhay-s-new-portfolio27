@@ -1,11 +1,11 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import type { Theme } from '../hooks/useTheme';
+import type { Theme, ThemeToggleOrigin } from '../hooks/useTheme';
 import { IconPhotosphereSun, IconTerminatorMoon } from './OpticalIcons';
 import { useOpticalInteraction } from './useOpticalInteraction';
 
 interface ThemeToggleProps {
   theme: Theme;
-  onToggle: () => void;
+  onToggle: (origin?: ThemeToggleOrigin) => void;
   className?: string;
 }
 
@@ -14,10 +14,18 @@ export function ThemeToggle({ theme, onToggle, className = '' }: ThemeToggleProp
   const prefersReduced = useReducedMotion();
   const { pressed, rippleNodes, handlers } = useOpticalInteraction<HTMLButtonElement>();
 
+  const handleToggleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    onToggle({
+      x: rect.left + rect.width / 2,
+      y: rect.top + rect.height / 2,
+    });
+  };
+
   return (
     <motion.button
       type="button"
-      onClick={onToggle}
+      onClick={handleToggleClick}
       data-pressed={pressed}
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       aria-pressed={isDark}

@@ -260,7 +260,7 @@ export function Experience() {
     <section
       id="experience"
       aria-labelledby="experience-heading"
-      className="contain-section relative scroll-mt-10 px-5 py-18 sm:px-8 md:py-24"
+      className="contain-section relative scroll-mt-16 px-4 py-16 sm:px-8 md:py-24"
     >
       <div className="mx-auto max-w-5xl">
         <SectionReveal className="mb-10 md:mb-12">

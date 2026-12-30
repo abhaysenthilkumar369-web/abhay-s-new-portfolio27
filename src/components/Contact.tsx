@@ -302,7 +302,7 @@ export function Contact() {
     <section
       id="contact"
       aria-label="Connect"
-      className="contain-section relative scroll-mt-10 px-5 pt-16 pb-28 sm:px-8 md:pt-20 md:pb-28"
+      className="contain-section relative scroll-mt-16 px-4 pt-16 pb-[calc(6.5rem+env(safe-area-inset-bottom))] sm:px-8 md:pt-20 md:pb-28"
     >
       <div className="mx-auto max-w-5xl">
         <div className="flex flex-col items-center border-t border-[var(--border-subtle)] pt-14 md:pt-16">

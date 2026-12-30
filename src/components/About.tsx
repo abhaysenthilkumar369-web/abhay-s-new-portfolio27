@@ -75,7 +75,7 @@ export function About() {
             <motion.div
               whileHover={prefersReduced ? undefined : { y: -2 }}
               transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-              className="apple-glass-pane group relative flex h-full flex-col justify-between overflow-hidden rounded-[28px] p-7 sm:rounded-[32px] sm:p-10 lg:p-12"
+              className="apple-glass-pane group relative flex h-full flex-col justify-between overflow-hidden rounded-[26px] p-6 sm:rounded-[32px] sm:p-10 lg:p-12"
               {...statementGlass.handlers}
             >
               <span className="lens-refract-ring" aria-hidden="true" />

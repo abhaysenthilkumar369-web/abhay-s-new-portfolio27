@@ -2,7 +2,9 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { NavSectionId } from '../data/portfolio';
 import { NAV_ITEMS } from '../data/portfolio';
-import type { Theme } from '../hooks/useTheme';
+import type { BackgroundAudioState } from '../hooks/useBackgroundAudio';
+import type { Theme, ThemeToggleOrigin } from '../hooks/useTheme';
+import { AudioControl } from './AudioControl';
 import {
   IconApertureAbout,
   IconHorizonResearch,
@@ -29,7 +31,8 @@ interface LiquidGlassNavProps {
   activeSection: NavSectionId;
   onSelect: (id: NavSectionId) => void;
   theme: Theme;
-  onToggleTheme: () => void;
+  onToggleTheme: (origin?: ThemeToggleOrigin) => void;
+  audio: BackgroundAudioState;
 }
 
 const FOCUS_SPRING = {
@@ -72,13 +75,13 @@ function NavButtonRipple({
       onClick={() => onSelect(id)}
       onPointerEnter={onHover ? () => onHover(id) : undefined}
       aria-current={isActive ? 'location' : undefined}
-      aria-label={label}
-      whileTap={prefersReduced ? undefined : { scale: 0.92 }}
+      aria-label={compact && id === 'home' ? 'Home — glide to About' : label}
+      whileTap={prefersReduced ? undefined : { scale: 0.9 }}
       transition={FOCUS_SPRING}
       className={
         compact
-          ? 'relative z-10 flex h-12 flex-1 cursor-pointer flex-col items-center justify-center gap-1 overflow-hidden rounded-[18px] whitespace-nowrap select-none'
-          : 'relative z-10 flex h-10 cursor-pointer items-center gap-2 overflow-hidden rounded-full px-3.5 text-[13px] font-medium whitespace-nowrap shrink-0 select-none'
+          ? 'relative z-10 flex h-12 min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-1 overflow-hidden rounded-[18px] px-0.5 whitespace-nowrap select-none'
+          : 'relative z-10 flex h-10 shrink-0 cursor-pointer items-center gap-2 overflow-hidden rounded-full px-3.5 text-[13px] font-medium whitespace-nowrap select-none'
       }
       {...handlers}
     >
@@ -93,10 +96,10 @@ function NavButtonRipple({
                 : 'text-[var(--text-secondary)]'
             }`}
           >
-            <Icon className="h-[18px] w-[18px]" />
+            <Icon className="h-[17px] w-[17px]" />
           </span>
           <span
-            className={`relative z-10 text-[10px] leading-none font-medium tracking-[0.01em] transition-colors duration-200 ${
+            className={`relative z-10 text-[9.5px] leading-none font-medium tracking-[0.01em] transition-colors duration-200 ${
               isActive
                 ? 'text-[var(--text-primary)]'
                 : 'text-[var(--text-secondary)]'
@@ -135,6 +138,7 @@ export function LiquidGlassNav({
   onSelect,
   theme,
   onToggleTheme,
+  audio,
 }: LiquidGlassNavProps) {
   const prefersReduced = useReducedMotion();
   const desktopDockRef = useRef<HTMLDivElement>(null);
@@ -177,6 +181,19 @@ export function LiquidGlassNav({
     window.addEventListener('resize', onResize, { passive: true });
     return () => window.removeEventListener('resize', onResize);
   }, [measureDock]);
+
+  // On phone, tapping the Home icon glides smoothly into About in Apple Liquid Glass style
+  // (tapping the top-left "Abhay S" pill always returns smoothly to the top Hero)
+  const handleMobileNavSelect = useCallback(
+    (id: NavSectionId) => {
+      if (id === 'home') {
+        onSelect('about');
+        return;
+      }
+      onSelect(id);
+    },
+    [onSelect],
+  );
 
   const activeDesktop = desktopRects[activeSection];
   const hoverDesktop = hoveredId ? desktopRects[hoveredId] : null;
@@ -267,13 +284,15 @@ export function LiquidGlassNav({
             className="mx-2 h-5 w-px bg-[var(--border-subtle)]"
           />
 
-          <div className="relative z-10 pr-0.5">
+          {/* Theme Toggle + Ambient Audio Control immediately to its RIGHT */}
+          <div className="relative z-10 flex items-center gap-1.5 pr-0.5">
             <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+            <AudioControl audio={audio} placement="bottom" />
           </div>
         </motion.nav>
       </div>
 
-      {/* Mobile Minimal Top Bar (1-line brand + theme droplet, strictly <= 15% sticky cap with bottom dock) */}
+      {/* Mobile Minimal Top Bar (Brand + [ThemeToggle | AudioControl]) */}
       <header className="pointer-events-none fixed inset-x-0 top-3 z-40 flex items-center justify-between px-4 md:hidden">
         <motion.button
           type="button"
@@ -293,9 +312,10 @@ export function LiquidGlassNav({
           initial={prefersReduced ? false : { opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, delay: 0.05, ease: APPLE_EASE }}
-          className="pointer-events-auto"
+          className="pointer-events-auto flex items-center gap-2"
         >
           <ThemeToggle theme={theme} onToggle={onToggleTheme} className="h-10 w-10" />
+          <AudioControl audio={audio} placement="top" className="h-10 w-10" />
         </motion.div>
       </header>
 
@@ -306,7 +326,7 @@ export function LiquidGlassNav({
         initial={prefersReduced ? false : { opacity: 0, y: 24, scale: 0.95 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.5, delay: 0.18, ease: APPLE_EASE }}
-        className="mobile-nav-safe lens-glass fixed left-1/2 z-40 flex w-[calc(100%-24px)] max-w-[420px] -translate-x-1/2 items-center justify-between rounded-[24px] px-1.5 py-1 md:hidden"
+        className="mobile-nav-safe lens-glass fixed left-1/2 z-40 flex w-[calc(100%-20px)] max-w-[420px] -translate-x-1/2 items-center justify-between rounded-[24px] px-1 py-1 md:hidden"
       >
         <span className="lens-refract-ring" aria-hidden="true" />
 
@@ -328,7 +348,7 @@ export function LiquidGlassNav({
             label={item.label}
             Icon={SECTION_ICONS[item.id]}
             isActive={activeSection === item.id}
-            onSelect={onSelect}
+            onSelect={handleMobileNavSelect}
             compact
           />
         ))}

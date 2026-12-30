@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import { Check, Grid2X2, ScanLine, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
+import { IconMatrixSkills, IconOpticalCheck } from './OpticalIcons';
 
 type MetricId = 'schwarzschild' | 'rn' | 'kerr' | 'kn';
 
@@ -68,56 +68,71 @@ const METRICS: MetricSpec[] = [
   },
 ];
 
-export function BlackHoleVisual() {
+interface VisualProps {
+  expanded?: boolean;
+  instanceId?: string;
+}
+
+export function BlackHoleVisual({ expanded = false, instanceId = 'card' }: VisualProps) {
   const [selectedMetric, setSelectedMetric] = useState<MetricId>('kerr');
   const prefersReduced = useReducedMotion();
   const metric = METRICS.find((m) => m.id === selectedMetric) ?? METRICS[0];
+  const shadowGradId = `bhShadow-${instanceId}`;
+  const accretionGradId = `accretionArc-${instanceId}`;
 
   return (
-    <div className="contain-paint relative flex h-full min-h-[300px] flex-col justify-between overflow-hidden rounded-[20px] border border-white/10 bg-[#05080E] p-5 text-white sm:p-6">
-      {/* Subtle coordinate grid */}
+    <div
+      className={`contain-paint relative flex h-full flex-col justify-between overflow-hidden rounded-[22px] border border-white/10 bg-[#06090F] text-white ${
+        expanded ? 'min-h-[360px] p-5 sm:min-h-[420px] sm:p-8' : 'min-h-[296px] p-4 sm:min-h-[320px] sm:p-6'
+      }`}
+    >
+      {/* Subtle precision grid */}
       <div
         aria-hidden="true"
-        className="scientific-grid pointer-events-none absolute inset-0 opacity-65"
+        className="scientific-grid pointer-events-none absolute inset-0 opacity-60"
       />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(circle at 50% 48%, rgba(125, 211, 252, 0.14) 0%, rgba(14, 165, 233, 0.04) 36%, transparent 68%)',
+            'radial-gradient(circle at 50% 48%, rgba(125, 211, 252, 0.14) 0%, rgba(14, 165, 233, 0.04) 38%, transparent 68%)',
         }}
       />
 
-      {/* Top instrumentation bar */}
-      <div className="relative z-10 flex items-center justify-between gap-2">
-        <span className="font-mono-tech text-[10.5px] tracking-[0.12em] text-[#7DD3FC]/90 uppercase">
+      {/* Top instrumentation row */}
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
+        <span className="font-mono-tech text-[10.5px] font-medium tracking-[0.12em] text-[#7DD3FC] uppercase">
           Horizon Anatomy
         </span>
-        <span className="font-mono-tech rounded-full border border-white/12 bg-white/[0.04] px-2.5 py-0.5 text-[10px] text-slate-300">
-          {metric.spinLabel}
+        <span className="font-mono-tech text-[10.5px] text-slate-300">
+          {metric.name} · {metric.spinLabel}
         </span>
       </div>
 
       {/* Central Relativistic Diagram */}
-      <div className="relative z-10 my-4 flex flex-1 items-center justify-center">
+      <div
+        className={`relative z-10 flex flex-1 items-center justify-center ${
+          expanded ? 'my-6' : 'my-3 sm:my-4'
+        }`}
+      >
         <svg
           viewBox="0 0 320 190"
-          className="h-auto w-full max-w-[330px] overflow-visible"
+          className={`h-auto w-full overflow-visible ${expanded ? 'max-w-[460px]' : 'max-w-[330px]'}`}
           role="img"
           aria-label={`${metric.name} black hole horizon cross-section diagram`}
         >
           <defs>
-            <radialGradient id="bhShadow" cx="50%" cy="50%" r="50%">
+            <radialGradient id={shadowGradId} cx="50%" cy="50%" r="50%">
               <stop offset="0%" stopColor="#020408" />
               <stop offset="82%" stopColor="#020408" />
-              <stop offset="100%" stopColor="#7DD3FC" stopOpacity="0.35" />
+              <stop offset="100%" stopColor="#7DD3FC" stopOpacity="0.38" />
             </radialGradient>
-            <linearGradient id="accretionArc" x1="0%" y1="50%" x2="100%" y2="50%">
+            <linearGradient id={accretionGradId} x1="0%" y1="50%" x2="100%" y2="50%">
               <stop offset="0%" stopColor="#7DD3FC" stopOpacity="0.06" />
-              <stop offset="28%" stopColor="#7DD3FC" stopOpacity="0.7" />
-              <stop offset="50%" stopColor="#E0F2FE" stopOpacity="0.95" />
-              <stop offset="72%" stopColor="#7DD3FC" stopOpacity="0.7" />
+              <stop offset="28%" stopColor="#7DD3FC" stopOpacity="0.72" />
+              <stop offset="50%" stopColor="#F0F9FF" stopOpacity="0.96" />
+              <stop offset="72%" stopColor="#7DD3FC" stopOpacity="0.72" />
               <stop offset="100%" stopColor="#7DD3FC" stopOpacity="0.06" />
             </linearGradient>
           </defs>
@@ -149,8 +164,8 @@ export function BlackHoleVisual() {
             rx="116"
             ry="22"
             transform="rotate(-8 160 95)"
-            stroke="url(#accretionArc)"
-            strokeWidth="1.35"
+            stroke={`url(#${accretionGradId})`}
+            strokeWidth="1.4"
             fill="none"
           />
 
@@ -160,8 +175,8 @@ export function BlackHoleVisual() {
             cy="95"
             fill="none"
             stroke="#7DD3FC"
-            strokeOpacity="0.45"
-            strokeWidth="0.9"
+            strokeOpacity="0.48"
+            strokeWidth="0.95"
             strokeDasharray="3 4"
             initial={false}
             animate={{ r: metric.photonRadius }}
@@ -176,10 +191,10 @@ export function BlackHoleVisual() {
           <motion.ellipse
             cx="160"
             cy="95"
-            fill="rgba(125, 211, 252, 0.08)"
+            fill="rgba(125, 211, 252, 0.085)"
             stroke="#7DD3FC"
-            strokeOpacity="0.65"
-            strokeWidth="1"
+            strokeOpacity="0.68"
+            strokeWidth="1.05"
             initial={false}
             animate={{ rx: metric.ergoRx, ry: metric.ergoRy }}
             transition={
@@ -193,10 +208,10 @@ export function BlackHoleVisual() {
           <motion.circle
             cx="160"
             cy="95"
-            fill="url(#bhShadow)"
+            fill={`url(#${shadowGradId})`}
             stroke="#E0F2FE"
-            strokeOpacity="0.85"
-            strokeWidth="1.2"
+            strokeOpacity="0.88"
+            strokeWidth="1.25"
             initial={false}
             animate={{ r: metric.outerRadius }}
             transition={
@@ -217,7 +232,7 @@ export function BlackHoleVisual() {
             initial={false}
             animate={{
               r: metric.innerRadius,
-              opacity: metric.innerRadius > 0 ? 0.72 : 0,
+              opacity: metric.innerRadius > 0 ? 0.78 : 0,
             }}
             transition={
               prefersReduced
@@ -227,13 +242,13 @@ export function BlackHoleVisual() {
           />
 
           {/* Singularity center */}
-          <circle cx="160" cy="95" r="2.2" fill="#7DD3FC" />
+          <circle cx="160" cy="95" r="2.3" fill="#7DD3FC" />
 
           {/* Clean schematic labels */}
           <text
             x="232"
             y="42"
-            fill="rgba(224,242,254,0.72)"
+            fill="rgba(224,242,254,0.75)"
             fontSize="9.5"
             fontFamily="JetBrains Mono, monospace"
           >
@@ -242,7 +257,7 @@ export function BlackHoleVisual() {
           <text
             x="238"
             y="148"
-            fill="rgba(125,211,252,0.85)"
+            fill="rgba(125,211,252,0.88)"
             fontSize="9.5"
             fontFamily="JetBrains Mono, monospace"
           >
@@ -253,12 +268,12 @@ export function BlackHoleVisual() {
 
       {/* Bottom Metric Formula & Interactive Switcher */}
       <div className="relative z-10 space-y-3">
-        <p className="font-mono-tech text-center text-[10px] leading-relaxed text-slate-300 sm:text-[11px]">
+        <p className="font-mono-tech min-h-[2.4em] break-words text-center text-[10px] leading-relaxed text-slate-300 sm:min-h-0 sm:text-[11px]">
           {metric.equation}
         </p>
 
         <div
-          className="grid grid-cols-4 gap-1 rounded-full border border-white/10 bg-white/[0.04] p-1"
+          className="grid grid-cols-4 gap-1 rounded-full border border-white/10 bg-white/[0.05] p-1"
           role="tablist"
           aria-label="Select black hole spacetime metric"
         >
@@ -271,22 +286,22 @@ export function BlackHoleVisual() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setSelectedMetric(item.id)}
-                className={`relative cursor-pointer rounded-full py-1 text-[10.5px] font-medium transition-colors ${
+                className={`relative flex min-h-[34px] cursor-pointer items-center justify-center rounded-full px-1 text-[10.5px] font-semibold transition-colors sm:min-h-[36px] sm:text-[11px] ${
                   active ? 'text-[#080B10]' : 'text-slate-300 hover:text-white'
                 }`}
               >
                 {active && (
                   <motion.span
-                    layoutId="bh-metric-pill"
+                    layoutId={`bh-metric-pill-${instanceId}`}
                     transition={
                       prefersReduced
                         ? { duration: 0 }
-                        : { type: 'spring', stiffness: 420, damping: 32 }
+                        : { type: 'spring', stiffness: 420, damping: 30 }
                     }
-                    className="absolute inset-0 rounded-full bg-[#7DD3FC]"
+                    className="absolute inset-0 rounded-full bg-[#F5F7FA] shadow-[0_2px_10px_rgba(255,255,255,0.22)]"
                   />
                 )}
-                <span className="relative z-10">{item.short}</span>
+                <span className="relative z-10 whitespace-nowrap">{item.short}</span>
               </button>
             );
           })}
@@ -308,7 +323,7 @@ const PATTERN_CELLS = [
   { id: 8, target: true, shape: 'ring' },
 ] as const;
 
-export function TurifyVisual() {
+export function TurifyVisual({ expanded = false }: VisualProps) {
   const [selected, setSelected] = useState<number[]>([0, 2, 5]);
   const prefersReduced = useReducedMotion();
 
@@ -318,46 +333,55 @@ export function TurifyVisual() {
     );
   };
 
+  const resetCells = () => setSelected([]);
+
   const targetIds = PATTERN_CELLS.filter((c) => c.target).map((c) => c.id);
   const solved =
     selected.length === targetIds.length &&
     targetIds.every((id) => selected.includes(id));
 
   return (
-    <div className="contain-paint relative flex h-full min-h-[300px] flex-col justify-between overflow-hidden rounded-[20px] border border-[var(--border-subtle)] bg-[var(--surface)] p-5 sm:p-6">
+    <div
+      className={`contain-paint relative flex h-full flex-col justify-between overflow-hidden rounded-[22px] border border-[var(--border-subtle)] bg-[var(--surface)]/80 ${
+        expanded ? 'min-h-[360px] p-5 sm:min-h-[420px] sm:p-8' : 'min-h-[296px] p-4 sm:min-h-[320px] sm:p-6'
+      }`}
+    >
       <div
         aria-hidden="true"
-        className="light-scientific-grid pointer-events-none absolute inset-0 opacity-70"
+        className="light-scientific-grid pointer-events-none absolute inset-0 opacity-65"
       />
 
       {/* Instrument Header */}
-      <div className="relative z-10 flex items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 font-mono-tech text-[10.5px] tracking-[0.12em] text-[var(--accent-ink)] uppercase">
-          <Grid2X2 className="h-3.5 w-3.5" strokeWidth={1.8} />
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-1.5 font-mono-tech text-[10.5px] font-medium tracking-[0.12em] text-[var(--accent-ink)] uppercase">
+          <IconMatrixSkills className="h-3.5 w-3.5" />
           Logic Matrix
         </span>
         <span
-          className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-mono-tech text-[10px] transition-colors ${
+          className={`inline-flex items-center gap-1 font-mono-tech text-[10.5px] font-medium transition-colors ${
             solved
-              ? 'border-emerald-500/35 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
-              : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]/80 text-[var(--text-secondary)]'
+              ? 'text-emerald-600 dark:text-emerald-400'
+              : 'text-[var(--text-secondary)]'
           }`}
         >
           {solved ? (
             <>
-              <ShieldCheck className="h-3 w-3" /> Verified
+              <IconOpticalCheck className="h-3.5 w-3.5" />
+              Verified
             </>
           ) : (
-            <>
-              <ScanLine className="h-3 w-3" /> Select rings
-            </>
+            'Select rings'
           )}
         </span>
       </div>
 
       {/* Interactive 3x3 Spatial Pattern Verification Instrument */}
-      <div className="relative z-10 my-5 flex flex-1 items-center justify-center">
-        <div className="grid w-full max-w-[236px] grid-cols-3 gap-2.5">
+      <div className={`relative z-10 flex flex-1 items-center justify-center ${expanded ? 'my-6' : 'my-4 sm:my-5'}`}>
+        <div
+          className={`grid w-full grid-cols-3 gap-2.5 sm:gap-3 ${
+            expanded ? 'max-w-[300px]' : 'max-w-[232px]'
+          }`}
+        >
           {PATTERN_CELLS.map((cell) => {
             const isSelected = selected.includes(cell.id);
             return (
@@ -366,19 +390,21 @@ export function TurifyVisual() {
                 type="button"
                 onClick={() => toggleCell(cell.id)}
                 whileHover={prefersReduced ? undefined : { scale: 1.05 }}
-                whileTap={prefersReduced ? undefined : { scale: 0.88 }}
-                transition={{ type: 'spring', stiffness: 480, damping: 24 }}
+                whileTap={prefersReduced ? undefined : { scale: 0.9 }}
+                transition={{ type: 'spring', stiffness: 460, damping: 24 }}
                 aria-pressed={isSelected}
                 aria-label={`Puzzle cell ${cell.id + 1}: ${cell.shape}`}
-                className={`relative flex aspect-square cursor-pointer items-center justify-center rounded-xl border transition-colors duration-200 ${
+                className={`relative flex aspect-square min-h-[54px] cursor-pointer items-center justify-center rounded-[14px] border transition-colors duration-200 ${
                   isSelected
-                    ? 'border-[#0284C7]/60 bg-[#7DD3FC]/20 dark:border-[#7DD3FC]/70 dark:bg-[#7DD3FC]/16'
-                    : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]/90 hover:border-[var(--border-strong)]'
+                    ? 'border-[#0284C7]/60 bg-[#7DD3FC]/20 shadow-[0_6px_16px_-10px_rgba(125,211,252,0.55)] dark:border-[#7DD3FC]/65 dark:bg-[#7DD3FC]/16'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)]/92 hover:border-[var(--border-strong)]'
                 }`}
               >
                 {cell.shape === 'ring' && (
                   <span
-                    className={`h-6 w-6 rounded-full border-[2px] transition-colors ${
+                    className={`rounded-full border-[2px] transition-colors ${
+                      expanded ? 'h-8 w-8' : 'h-6 w-6'
+                    } ${
                       isSelected
                         ? 'border-[#0369A1] dark:border-[#7DD3FC]'
                         : 'border-[var(--text-primary)]/70'
@@ -386,15 +412,29 @@ export function TurifyVisual() {
                   />
                 )}
                 {cell.shape === 'square' && (
-                  <span className="h-5 w-5 rounded-[4px] border-[1.75px] border-[var(--text-secondary)]/65" />
+                  <span
+                    className={`rounded-[4px] border-[1.75px] border-[var(--text-secondary)]/65 ${
+                      expanded ? 'h-6 w-6' : 'h-5 w-5'
+                    }`}
+                  />
                 )}
                 {cell.shape === 'cross' && (
-                  <svg viewBox="0 0 24 24" className="h-5 w-5 text-[var(--text-secondary)]/65" fill="none" stroke="currentColor" strokeWidth="1.9">
+                  <svg
+                    viewBox="0 0 24 24"
+                    className={`text-[var(--text-secondary)]/65 ${expanded ? 'h-6 w-6' : 'h-5 w-5'}`}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.9"
+                  >
                     <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
                   </svg>
                 )}
                 {cell.shape === 'dot' && (
-                  <span className="h-2.5 w-2.5 rounded-full bg-[var(--text-secondary)]/65" />
+                  <span
+                    className={`rounded-full bg-[var(--text-secondary)]/65 ${
+                      expanded ? 'h-3 w-3' : 'h-2.5 w-2.5'
+                    }`}
+                  />
                 )}
 
                 {isSelected && (
@@ -404,7 +444,7 @@ export function TurifyVisual() {
                     transition={{ type: 'spring', stiffness: 520, damping: 22 }}
                     className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#0369A1] text-white dark:bg-[#7DD3FC] dark:text-[#080B10]"
                   >
-                    <Check className="h-2.5 w-2.5" strokeWidth={3} />
+                    <IconOpticalCheck className="h-2.5 w-2.5" strokeWidth={2.8} />
                   </motion.span>
                 )}
               </motion.button>
@@ -413,12 +453,23 @@ export function TurifyVisual() {
         </div>
       </div>
 
-      {/* Footer Telemetry Strip */}
-      <div className="relative z-10 flex items-center justify-between border-t border-[var(--border-subtle)] pt-3 font-mono-tech text-[10.5px] text-[var(--text-secondary)]">
+      {/* Footer Strip */}
+      <div className="relative z-10 flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3 font-mono-tech text-[10.5px] text-[var(--text-secondary)]">
         <span>Pattern Rule: Topology</span>
-        <span>
-          {selected.length}/{targetIds.length} nodes
-        </span>
+        <div className="flex items-center gap-3">
+          {selected.length > 0 && (
+            <button
+              type="button"
+              onClick={resetCells}
+              className="cursor-pointer font-medium text-[var(--accent-ink)] underline-offset-4 transition-opacity hover:underline"
+            >
+              Reset
+            </button>
+          )}
+          <span>
+            {selected.length}/{targetIds.length} nodes
+          </span>
+        </div>
       </div>
     </div>
   );

@@ -1,36 +1,110 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { NavSectionId } from '../data/portfolio';
 
+// Apple-grade fluid ease-out quartic curve for silky mobile & desktop section gliding
+function easeOutQuart(t: number): number {
+  return 1 - Math.pow(1 - t, 4);
+}
+
 export function useActiveSection(sectionIds: NavSectionId[]) {
   const [activeSection, setActiveSection] = useState<NavSectionId>(sectionIds[0] ?? 'home');
   const lockTimerRef = useRef<number | null>(null);
   const lockedIdRef = useRef<NavSectionId | null>(null);
+  const scrollRafRef = useRef<number | null>(null);
 
-  const selectSection = useCallback((id: NavSectionId) => {
-    setActiveSection(id);
-    lockedIdRef.current = id;
-
-    if (lockTimerRef.current !== null) {
-      window.clearTimeout(lockTimerRef.current);
+  const cancelActiveScroll = useCallback(() => {
+    if (scrollRafRef.current !== null) {
+      window.cancelAnimationFrame(scrollRafRef.current);
+      scrollRafRef.current = null;
     }
-
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({
-        behavior: prefersReduced ? 'auto' : 'smooth',
-        block: 'start',
-      });
-    }
-
-    lockTimerRef.current = window.setTimeout(
-      () => {
-        lockedIdRef.current = null;
-        lockTimerRef.current = null;
-      },
-      prefersReduced ? 100 : 650,
-    );
   }, []);
+
+  const selectSection = useCallback(
+    (id: NavSectionId) => {
+      setActiveSection(id);
+      lockedIdRef.current = id;
+
+      if (lockTimerRef.current !== null) {
+        window.clearTimeout(lockTimerRef.current);
+      }
+      cancelActiveScroll();
+
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const element = document.getElementById(id);
+
+      if (!element) {
+        lockedIdRef.current = null;
+        return;
+      }
+
+      const rawMargin = parseFloat(window.getComputedStyle(element).scrollMarginTop || '0') || 0;
+      const targetY =
+        id === 'home'
+          ? 0
+          : Math.max(0, element.getBoundingClientRect().top + window.scrollY - rawMargin);
+
+      if (prefersReduced) {
+        window.scrollTo({ top: targetY, behavior: 'auto' });
+        lockTimerRef.current = window.setTimeout(() => {
+          lockedIdRef.current = null;
+          lockTimerRef.current = null;
+        }, 120);
+        return;
+      }
+
+      const startY = window.scrollY;
+      const distance = targetY - startY;
+      const absDistance = Math.abs(distance);
+
+      if (absDistance < 2) {
+        lockedIdRef.current = null;
+        return;
+      }
+
+      // Dynamic duration feels silky & responsive for short Home->About hops and long jumps
+      const duration = Math.min(820, Math.max(460, absDistance * 0.48));
+      const startTime = performance.now();
+
+      const onUserInterrupt = () => {
+        cancelActiveScroll();
+        if (lockTimerRef.current !== null) {
+          window.clearTimeout(lockTimerRef.current);
+          lockTimerRef.current = null;
+        }
+        lockedIdRef.current = null;
+        cleanupInterruptListeners();
+      };
+
+      const cleanupInterruptListeners = () => {
+        window.removeEventListener('wheel', onUserInterrupt);
+        window.removeEventListener('touchstart', onUserInterrupt);
+      };
+
+      window.addEventListener('wheel', onUserInterrupt, { passive: true, once: true });
+      window.addEventListener('touchstart', onUserInterrupt, { passive: true, once: true });
+
+      const step = (now: number) => {
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / duration);
+        const eased = easeOutQuart(progress);
+        window.scrollTo({ top: startY + distance * eased, behavior: 'auto' });
+
+        if (progress < 1) {
+          scrollRafRef.current = window.requestAnimationFrame(step);
+        } else {
+          scrollRafRef.current = null;
+          cleanupInterruptListeners();
+          lockTimerRef.current = window.setTimeout(() => {
+            lockedIdRef.current = null;
+            lockTimerRef.current = null;
+          }, 90);
+        }
+      };
+
+      scrollRafRef.current = window.requestAnimationFrame(step);
+    },
+    [cancelActiveScroll],
+  );
 
   useEffect(() => {
     const visibleRatios = new Map<NavSectionId, number>();
@@ -69,16 +143,11 @@ export function useActiveSection(sectionIds: NavSectionId[]) {
       },
     );
 
-    const elements: HTMLElement[] = [];
     for (const id of sectionIds) {
       const el = document.getElementById(id);
-      if (el) {
-        observer.observe(el);
-        elements.push(el);
-      }
+      if (el) observer.observe(el);
     }
 
-    // Lightweight rAF-throttled passive listener strictly for top/bottom bounds
     let rafId = 0;
     const onEdgeScroll = () => {
       if (rafId || lockedIdRef.current) return;
@@ -99,11 +168,11 @@ export function useActiveSection(sectionIds: NavSectionId[]) {
     return () => {
       observer.disconnect();
       window.removeEventListener('scroll', onEdgeScroll);
+      cancelActiveScroll();
       if (rafId) window.cancelAnimationFrame(rafId);
       if (lockTimerRef.current !== null) window.clearTimeout(lockTimerRef.current);
-      elements.length = 0;
     };
-  }, [sectionIds]);
+  }, [sectionIds, cancelActiveScroll]);
 
   return { activeSection, selectSection };
 }

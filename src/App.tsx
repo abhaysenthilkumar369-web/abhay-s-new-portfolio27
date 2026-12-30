@@ -11,12 +11,14 @@ import { Research } from './components/Research';
 import { Skills } from './components/Skills';
 import { NAV_ITEMS } from './data/portfolio';
 import { useActiveSection } from './hooks/useActiveSection';
+import { useBackgroundAudio } from './hooks/useBackgroundAudio';
 import { useTheme } from './hooks/useTheme';
 
 const SECTION_IDS = NAV_ITEMS.map((item) => item.id);
 
 export default function App() {
   const { theme, toggleTheme } = useTheme();
+  const audio = useBackgroundAudio();
   const { activeSection, selectSection } = useActiveSection(SECTION_IDS);
   const progressBarRef = useRef<HTMLDivElement>(null);
 
@@ -62,7 +64,7 @@ export default function App() {
         {/* Global SVG refraction & gooey droplet filter definitions */}
         <OpticalDefs />
 
-        {/* Fixed Deep-Space Star Field & Scroll-Refracted Limb-Darkened Star */}
+        {/* Fixed Deep-Space Subtle Star Field */}
         <ObservatorySky theme={theme} />
 
         {/* Hairline GPU-composited scroll progress indicator */}
@@ -86,6 +88,7 @@ export default function App() {
           onSelect={selectSection}
           theme={theme}
           onToggleTheme={toggleTheme}
+          audio={audio}
         />
 
         <main id="main-content" className="relative z-10">

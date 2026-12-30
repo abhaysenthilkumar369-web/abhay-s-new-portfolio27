@@ -63,11 +63,11 @@ export function Hero({ theme, onContactClick }: HeroProps) {
     <section
       id="home"
       aria-label="Introduction"
-      className="relative flex min-h-[100svh] flex-col justify-center px-5 pt-24 pb-28 sm:px-8 lg:px-10 lg:pt-16 lg:pb-28"
+      className="relative flex min-h-[100svh] flex-col justify-center px-4 pt-20 pb-24 sm:px-8 sm:pt-24 sm:pb-28 lg:px-10 lg:pt-16 lg:pb-28"
     >
       <div
         ref={contentParallaxRef}
-        className="mx-auto grid w-full max-w-5xl grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10"
+        className="mx-auto grid w-full max-w-5xl grid-cols-1 items-center gap-8 sm:gap-12 lg:grid-cols-12 lg:gap-10"
       >
         {/* Right-ordered optical portrait aperture on desktop, top on mobile */}
         <motion.div

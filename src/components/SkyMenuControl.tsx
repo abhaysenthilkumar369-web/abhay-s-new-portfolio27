@@ -349,7 +349,7 @@ export function SkyMenuControl({
                   }
             }
             transition={{ type: 'spring', stiffness: 410, damping: 28, mass: 0.82 }}
-            className={`lens-glass absolute ${popoverPosition} z-50 w-[296px] max-w-[calc(100vw-24px)] rounded-[26px] p-3.5`}
+            className={`lens-glass absolute ${popoverPosition} z-50 w-[296px] max-w-[calc(100vw-28px)] rounded-[26px] p-3.5`}
           >
             <span className="lens-refract-ring" aria-hidden="true" />
 

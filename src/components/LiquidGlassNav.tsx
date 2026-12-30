@@ -106,6 +106,8 @@ function getLabelColor(
  * Minimalist Apple iOS Camera-inspired draggable Liquid Glass pill bar.
  * Features draggable/swipeable lens capsule, velocity stretch, blur-to-sharp
  * optical focus, and exact approaching/settled/leaving label color transitions.
+ * Renders stacked icon-above-label equal-width tabs on mobile so all 6 tabs
+ * align symmetrically with zero clipping down to 320px viewports.
  */
 function LiquidGlassPillTrack({
   activeTab,
@@ -152,7 +154,7 @@ function LiquidGlassPillTrack({
   const scaleX = useTransform(
     xVel,
     [-850, 0, 850],
-    prefersReduced ? [1, 1, 1] : [1.13, 1, 1.13],
+    prefersReduced ? [1, 1, 1] : compact ? [1.09, 1, 1.09] : [1.13, 1, 1.13],
   );
   const scaleY = useTransform(
     xVel,
@@ -166,7 +168,7 @@ function LiquidGlassPillTrack({
       const rects = rectsRef.current;
       if (rects.length === 0) return;
       const lensCenter = curX + curW * 0.5;
-      const spread = Math.max(52, curW * 1.05);
+      const spread = Math.max(compact ? 42 : 52, curW * 1.05);
 
       for (const r of rects) {
         const el = contentRefs.current[r.id];
@@ -179,14 +181,14 @@ function LiquidGlassPillTrack({
           el.style.transform = 'none';
           el.style.filter = 'none';
         } else {
-          const scale = 0.96 + eased * 0.065;
-          const blurPx = (1 - eased) * 0.55;
+          const scale = compact ? 0.96 + eased * 0.05 : 0.96 + eased * 0.065;
+          const blurPx = (1 - eased) * (compact ? 0.35 : 0.55);
           el.style.transform = `translate3d(0, 0, 0) scale(${scale.toFixed(3)})`;
           el.style.filter = blurPx > 0.08 ? `blur(${blurPx.toFixed(2)}px)` : 'none';
         }
       }
     },
-    [prefersReduced],
+    [compact, prefersReduced],
   );
 
   // Trigger approaching -> vibrant blue & departing -> soft ice-blue whenever activeTab changes
@@ -434,23 +436,18 @@ function LiquidGlassPillTrack({
   const resolveTabColorState = (
     id: PrimaryTabId,
   ): 'approaching' | 'settled' | 'leaving' | 'inactive' => {
-    // Dragging over a tab lights it up in vibrant blue
     if (dragging && dragTargetId === id) {
       return 'approaching';
     }
-    // Approaching / gliding toward this tab -> vibrant blue
     if (approachingId === id && !isSettled) {
       return 'approaching';
     }
-    // Hovering an inactive tab -> vibrant blue preview
     if (hoveredId === id && id !== activeTab && !dragging) {
       return 'approaching';
     }
-    // Leaving previous tab -> soft ice-blue tint while fading away
     if (departingId === id && id !== (dragTargetId ?? activeTab)) {
       return 'leaving';
     }
-    // Settled active tab -> crisp normal neutral color
     if (id === activeTab && isSettled && !dragging) {
       return 'settled';
     }
@@ -467,7 +464,7 @@ function LiquidGlassPillTrack({
       onPointerCancel={finishPointer}
       onPointerLeave={() => setHoveredId(null)}
       className={`relative flex items-center select-none ${
-        compact ? 'w-full justify-between' : 'gap-0.5'
+        compact ? 'w-full' : 'gap-0.5'
       }`}
     >
       {/* Floating Raised Liquid Glass Capsule */}
@@ -481,12 +478,12 @@ function LiquidGlassPillTrack({
           scaleY,
           transformOrigin: '50% 50%',
         }}
-        className={`ios-liquid-capsule pointer-events-none absolute top-0 left-0 rounded-full will-change-transform ${
-          compact ? 'h-11' : 'h-10'
+        className={`ios-liquid-capsule pointer-events-none absolute top-0 left-0 will-change-transform ${
+          compact ? 'h-[52px] rounded-[20px]' : 'h-10 rounded-full'
         }`}
       />
 
-      {PRIMARY_TABS.map(({ id, label, Icon }) => {
+      {PRIMARY_TABS.map(({ id, label, compactLabel, Icon }) => {
         const isActive = activeTab === id;
         const colorState = resolveTabColorState(id);
         const textColor = getLabelColor(colorState, isDark);
@@ -509,8 +506,8 @@ function LiquidGlassPillTrack({
             }}
             className={
               compact
-                ? 'relative z-10 flex h-11 min-w-0 flex-1 cursor-pointer items-center justify-center rounded-full px-3 whitespace-nowrap focus-visible:outline-offset-[-2px]'
-                : 'relative z-10 flex h-10 shrink-0 cursor-pointer items-center rounded-full px-5 text-[13.5px] font-medium whitespace-nowrap'
+                ? 'relative z-10 flex h-[52px] min-w-0 flex-1 basis-0 cursor-pointer items-center justify-center rounded-[20px] p-0 whitespace-nowrap focus-visible:outline-offset-[-2px]'
+                : 'relative z-10 flex h-10 shrink-0 cursor-pointer items-center justify-center rounded-full px-2.5 text-[12.5px] font-medium whitespace-nowrap lg:px-3.5 lg:text-[13px]'
             }
           >
             <span
@@ -521,12 +518,28 @@ function LiquidGlassPillTrack({
                 color: textColor,
                 transition: 'color 260ms cubic-bezier(0.22, 1, 0.36, 1)',
               }}
-              className={`flex items-center justify-center gap-2 will-change-transform ${
-                compact ? 'text-[13px] font-semibold tracking-[-0.01em]' : ''
-              }`}
+              className={
+                compact
+                  ? 'flex flex-col items-center justify-center gap-[3.5px] leading-none will-change-transform'
+                  : 'flex items-center justify-center gap-1.5 leading-none will-change-transform'
+              }
             >
-              <Icon className={compact ? 'h-[15px] w-[15px]' : 'h-[14.5px] w-[14.5px]'} />
-              <span>{label}</span>
+              <Icon
+                className={
+                  compact
+                    ? 'h-[17px] w-[17px] shrink-0'
+                    : 'h-[14px] w-[14px] shrink-0'
+                }
+              />
+              <span
+                className={
+                  compact
+                    ? 'text-[9px] leading-none font-semibold tracking-[0.01em] min-[375px]:text-[9.5px]'
+                    : undefined
+                }
+              >
+                {compact ? compactLabel : label}
+              </span>
             </span>
           </button>
         );
@@ -549,7 +562,7 @@ export function LiquidGlassNav({
 
   return (
     <>
-      {/* Desktop Floating iOS-style 3-Tab Liquid Glass Bottom Bar */}
+      {/* Desktop Floating iOS-style 6-Tab Liquid Glass Bottom Bar */}
       <div className="pointer-events-none fixed inset-x-0 bottom-5 z-40 hidden justify-center px-4 md:flex">
         <motion.nav
           aria-label="Primary navigation"
@@ -586,7 +599,7 @@ export function LiquidGlassNav({
         </motion.nav>
       </div>
 
-      {/* Mobile Minimal Safe-Area Top Bar */}
+      {/* Mobile Minimal Safe-Area Top Bar — unified 36px height across all controls */}
       <header className="mobile-top-safe pointer-events-none fixed inset-x-0 z-40 flex items-center justify-between px-3.5 md:hidden">
         <motion.button
           type="button"
@@ -595,7 +608,7 @@ export function LiquidGlassNav({
           animate={{ opacity: 1, y: 0 }}
           whileTap={prefersReduced ? undefined : { scale: 0.94 }}
           transition={FOCUS_SPRING}
-          className="ios-liquid-track pointer-events-auto relative flex h-10 cursor-pointer items-center overflow-hidden rounded-full px-4 text-[13.5px] font-semibold tracking-[-0.01em] whitespace-nowrap text-[var(--text-primary)]"
+          className="ios-liquid-track pointer-events-auto relative inline-flex h-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full px-3.5 text-[13px] leading-none font-semibold tracking-[-0.01em] whitespace-nowrap text-[var(--text-primary)]"
           aria-label="Scroll to top — Abhay S"
         >
           <span className="lens-refract-ring" aria-hidden="true" />
@@ -621,14 +634,14 @@ export function LiquidGlassNav({
         </motion.div>
       </header>
 
-      {/* Mobile Floating iOS Camera-style 3-Tab Liquid Glass Bottom Pill Bar */}
-      <div className="mobile-nav-safe pointer-events-none fixed inset-x-0 z-40 flex justify-center px-4 md:hidden">
+      {/* Mobile Floating iOS Camera-style 6-Tab Liquid Glass Bottom Dock */}
+      <div className="mobile-nav-safe pointer-events-none fixed inset-x-0 z-40 flex justify-center px-2.5 md:hidden">
         <motion.nav
           aria-label="Mobile navigation"
           initial={prefersReduced ? false : { opacity: 0, y: 22, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.5, delay: 0.14, ease: APPLE_EASE }}
-          className="ios-liquid-track pointer-events-auto relative flex w-full max-w-[348px] items-center rounded-full p-1.5"
+          className="ios-liquid-track pointer-events-auto relative flex w-full max-w-[420px] items-center rounded-[24px] p-1"
         >
           <span className="lens-refract-ring" aria-hidden="true" />
 

@@ -232,7 +232,7 @@ export function Contact() {
                       : { opacity: 0, y: 6, scale: 0.94 }
                   }
                   transition={{ type: 'spring', stiffness: 440, damping: 26 }}
-                  className="lens-glass absolute bottom-[calc(100%+12px)] left-1/2 z-30 flex min-w-[196px] max-w-[calc(100vw-32px)] -translate-x-1/2 origin-bottom flex-col gap-1 rounded-[20px] p-1.5 sm:left-0 sm:translate-x-0 sm:origin-bottom-left"
+                  className="lens-glass absolute bottom-[calc(100%+12px)] left-0 z-30 flex min-w-[196px] max-w-[calc(100vw-48px)] origin-bottom-left flex-col gap-1 rounded-[20px] p-1.5"
                 >
                   <span className="lens-refract-ring" aria-hidden="true" />
 

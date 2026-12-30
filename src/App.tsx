@@ -5,6 +5,8 @@ import { Contact } from './components/Contact';
 import { Experience } from './components/Experience';
 import { Hero } from './components/Hero';
 import { LiquidGlassNav } from './components/LiquidGlassNav';
+import { ObservatorySky } from './components/ObservatorySky';
+import { OpticalDefs } from './components/OpticalDefs';
 import { Research } from './components/Research';
 import { Skills } from './components/Skills';
 import { NAV_ITEMS } from './data/portfolio';
@@ -57,12 +59,18 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative min-h-[100svh] bg-[var(--bg)] text-[var(--text-primary)]">
+        {/* Global SVG refraction & gooey droplet filter definitions */}
+        <OpticalDefs />
+
+        {/* Fixed Deep-Space Star Field & Scroll-Refracted Limb-Darkened Star */}
+        <ObservatorySky theme={theme} />
+
         {/* Hairline GPU-composited scroll progress indicator */}
         <div
           ref={progressBarRef}
           aria-hidden="true"
           style={{ transform: 'scale3d(0, 1, 1)' }}
-          className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px] origin-left bg-[#7DD3FC]/85"
+          className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[1.5px] origin-left bg-[#7DD3FC]/80"
         />
 
         {/* Skip link for keyboard accessibility */}
@@ -80,7 +88,7 @@ export default function App() {
           onToggleTheme={toggleTheme}
         />
 
-        <main id="main-content">
+        <main id="main-content" className="relative z-10">
           <Hero theme={theme} onContactClick={() => selectSection('contact')} />
           <About />
           <Research />

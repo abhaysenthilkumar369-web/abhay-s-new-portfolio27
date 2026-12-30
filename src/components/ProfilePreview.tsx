@@ -1,9 +1,10 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Expand, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { PROFILE } from '../data/portfolio';
 import type { Theme } from '../hooks/useTheme';
+import { IconOpticalClose, IconOpticalExpand } from './OpticalIcons';
+import { useOpticalInteraction } from './useOpticalInteraction';
 
 interface ProfilePreviewProps {
   theme: Theme;
@@ -18,6 +19,7 @@ export function ProfilePreview({ theme }: ProfilePreviewProps) {
   const pushedHistoryRef = useRef(false);
   const closingViaPopStateRef = useRef(false);
   const prefersReduced = useReducedMotion();
+  const { pressed, rippleNodes, handlers } = useOpticalInteraction<HTMLButtonElement>();
 
   const openPreview = useCallback(() => {
     setIsOpen(true);
@@ -98,59 +100,66 @@ export function ProfilePreview({ theme }: ProfilePreviewProps) {
   }, [isOpen, closePreview]);
 
   const backdropBg =
-    theme === 'dark' ? 'rgba(4, 6, 10, 0.84)' : 'rgba(10, 12, 16, 0.62)';
+    theme === 'dark' ? 'rgba(5, 8, 13, 0.84)' : 'rgba(10, 14, 22, 0.62)';
 
   return (
     <>
-      <div className="group/avatar relative inline-flex items-center justify-center">
-        {/* Subtle concentric rounded-rectangle hairline frame */}
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -inset-2 rounded-[30px] border border-[var(--border-subtle)] opacity-80 sm:rounded-[34px]"
-        />
-
-        {/* Curvy Rectangle (Squircle) Portrait Button */}
+      <div className="group/aperture relative inline-flex items-center justify-center">
+        {/* Refined Apple-grade frosted glass portrait frame */}
         <motion.button
           ref={triggerRef}
           type="button"
           onClick={openPreview}
+          data-pressed={pressed}
           aria-label="Expand profile picture preview"
           aria-haspopup="dialog"
           aria-expanded={isOpen}
-          whileHover={prefersReduced ? undefined : { scale: 1.022 }}
-          whileTap={prefersReduced ? undefined : { scale: 0.97 }}
-          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-          className="group relative block h-[144px] w-[116px] cursor-zoom-in overflow-hidden rounded-[24px] border border-[var(--border-strong)] bg-[var(--surface)] shadow-[0_14px_34px_-14px_rgba(0,0,0,0.22)] focus-visible:ring-2 focus-visible:ring-[#7DD3FC] focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--bg)] focus-visible:outline-none sm:h-[164px] sm:w-[132px] sm:rounded-[26px] md:h-[178px] md:w-[144px] md:rounded-[28px]"
+          whileHover={prefersReduced ? undefined : { scale: 1.015, y: -2 }}
+          whileTap={prefersReduced ? undefined : { scale: 0.968 }}
+          transition={{ type: 'spring', stiffness: 380, damping: 28, mass: 0.85 }}
+          className="lens-glass group relative block aspect-[4/5] w-[min(68vw,248px)] cursor-zoom-in overflow-hidden rounded-[32px] p-2 sm:w-[276px] sm:rounded-[36px] lg:w-[308px]"
+          {...handlers}
         >
-          <img
-            src={PROFILE.profileImage}
-            alt="Abhay S portrait photograph"
-            width={144}
-            height={178}
-            loading="eager"
-            decoding="async"
-            fetchPriority="high"
-            className="h-full w-full object-cover object-[50%_20%] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] [@media(hover:hover)]:group-hover:scale-[1.04]"
-          />
+          <span className="lens-refract-ring" aria-hidden="true" />
 
-          {/* Subtle interactive cue on hover (desktop only) */}
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 hidden items-center justify-center bg-black/22 opacity-0 transition-opacity duration-200 [@media(hover:hover)]:flex [@media(hover:hover)]:group-hover:opacity-100"
-          >
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-black/50 text-white">
-              <Expand className="h-3.5 w-3.5" strokeWidth={2} />
+          <div className="relative h-full w-full overflow-hidden rounded-[22px] bg-[var(--surface)] sm:rounded-[26px]">
+            <img
+              src={PROFILE.profileImage}
+              alt="Abhay S portrait photograph"
+              width={308}
+              height={385}
+              loading="eager"
+              decoding="async"
+              {...({ fetchpriority: 'high' } as Record<string, string>)}
+              className="h-full w-full object-cover object-[50%_18%] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] [@media(hover:hover)]:group-hover:scale-[1.035]"
+            />
+
+            {/* Optical inner depth vignette */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  'linear-gradient(to top, rgba(8,11,16,0.32) 0%, transparent 32%)',
+              }}
+            />
+
+            {rippleNodes}
+
+            {/* Quiet hover expand cue inside droplet */}
+            <span
+              aria-hidden="true"
+              className="lens-droplet pointer-events-none absolute right-3 bottom-3 h-9 w-9 rounded-full text-white opacity-90 backdrop-blur-md transition-opacity duration-200 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
+              style={{
+                backgroundColor: 'rgba(10, 15, 23, 0.56)',
+              }}
+            >
+              <IconOpticalExpand className="h-4 w-4" />
             </span>
-          </span>
-        </motion.button>
+          </div>
 
-        {/* Minimal corner indicator showing tap-to-expand */}
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-1 -bottom-1 flex h-6 w-6 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] shadow-sm"
-        >
-          <Expand className="h-2.5 w-2.5" strokeWidth={2} />
-        </span>
+          <span className="lens-specular" aria-hidden="true" />
+        </motion.button>
       </div>
 
       {typeof document !== 'undefined' &&
@@ -176,7 +185,7 @@ export function ProfilePreview({ theme }: ProfilePreviewProps) {
                 }}
                 className="preview-scrim fixed inset-0 z-[100] flex items-center justify-center p-6 sm:p-10"
               >
-                {/* Close button in top-right corner */}
+                {/* Optical Glass Close Droplet */}
                 <motion.button
                   ref={closeBtnRef}
                   type="button"
@@ -185,24 +194,29 @@ export function ProfilePreview({ theme }: ProfilePreviewProps) {
                     closePreview();
                   }}
                   aria-label="Close profile picture preview"
-                  initial={prefersReduced ? { opacity: 1 } : { opacity: 0, scale: 0.9 }}
+                  initial={prefersReduced ? { opacity: 1 } : { opacity: 0, scale: 0.88 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  exit={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
-                  transition={{
-                    duration: prefersReduced ? 0.1 : 0.22,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                  className="absolute top-5 right-5 z-10 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-black/45 text-white/90 transition-colors duration-200 hover:bg-black/65 hover:text-white focus-visible:ring-2 focus-visible:ring-[#7DD3FC] focus-visible:outline-none sm:top-7 sm:right-7"
+                  exit={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.88 }}
+                  whileTap={prefersReduced ? undefined : { scale: 0.9 }}
+                  transition={{ type: 'spring', stiffness: 380, damping: 26 }}
+                  className="lens-droplet absolute top-5 right-5 z-10 h-11 w-11 cursor-pointer rounded-full text-white/95 sm:top-7 sm:right-7"
+                  style={{ backgroundColor: 'rgba(14, 20, 30, 0.62)' }}
                 >
-                  <X className="h-[18px] w-[18px]" strokeWidth={1.9} />
+                  <IconOpticalClose className="h-[18px] w-[18px]" />
                 </motion.button>
 
-                {/* Centered curvy-rectangle expanded photograph — transform + opacity ONLY */}
+                {/* Fluidly expanded optical lens portrait */}
                 <motion.div
                   onClick={(event) => event.stopPropagation()}
-                  initial={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.82, y: 12 }}
-                  animate={prefersReduced ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
-                  exit={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.86, y: 8 }}
+                  initial={
+                    prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.84, y: 14 }
+                  }
+                  animate={
+                    prefersReduced ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }
+                  }
+                  exit={
+                    prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.88, y: 8 }
+                  }
                   transition={
                     prefersReduced
                       ? { duration: 0.12 }
@@ -210,20 +224,23 @@ export function ProfilePreview({ theme }: ProfilePreviewProps) {
                           type: 'spring',
                           stiffness: 340,
                           damping: 26,
-                          mass: 0.78,
+                          mass: 0.8,
                         }
                   }
-                  className="relative aspect-[4/5] w-[min(82vw,68svh,380px)] overflow-hidden rounded-[30px] border border-white/20 shadow-[0_32px_84px_-16px_rgba(0,0,0,0.7)] sm:rounded-[34px]"
+                  className="lens-glass relative aspect-[4/5] w-[min(84vw,70svh,400px)] overflow-hidden rounded-[34px] p-2.5 shadow-[0_32px_90px_-18px_rgba(0,0,0,0.8)]"
                   style={{ willChange: 'transform, opacity' }}
                 >
-                  <img
-                    src={PROFILE.profileImage}
-                    alt="Abhay S portrait photograph expanded"
-                    width={380}
-                    height={475}
-                    className="h-full w-full select-none object-cover object-[50%_20%]"
-                    draggable={false}
-                  />
+                  <span className="lens-refract-ring" aria-hidden="true" />
+                  <div className="relative h-full w-full overflow-hidden rounded-[25px] bg-[#0B0F17]">
+                    <img
+                      src={PROFILE.profileImage}
+                      alt="Abhay S portrait photograph expanded"
+                      width={400}
+                      height={500}
+                      className="h-full w-full select-none object-cover object-[50%_18%]"
+                      draggable={false}
+                    />
+                  </div>
                 </motion.div>
               </motion.div>
             )}

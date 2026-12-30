@@ -1,0 +1,241 @@
+import type { SVGProps } from 'react';
+
+export type OpticalIconProps = SVGProps<SVGSVGElement>;
+
+const BASE = {
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 1.55,
+  strokeLinecap: 'round' as const,
+  strokeLinejoin: 'round' as const,
+  'aria-hidden': true,
+};
+
+/* ── Navigation Droplet Icons ── */
+
+export function IconObservatoryHome(props: OpticalIconProps) {
+  return (
+    <svg {...BASE} {...props}>
+      <circle cx="12" cy="12" r="8.2" strokeOpacity="0.45" />
+      <circle cx="12" cy="12" r="2.2" />
+      <path d="M12 2.5v3.2M12 18.3v3.2M2.5 12h3.2M18.3 12h3.2" />
+    </svg>
+  );
+}
+
+export function IconApertureAbout(props: OpticalIconProps) {
+  return (
+    <svg {...BASE} {...props}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 3.5l3.2 6.8M19.4 16.2l-7.1 0.8M4.6 16.2l5.2-5" strokeOpacity="0.7" />
+      <circle cx="12" cy="12" r="2.6" />
+    </svg>
+  );
+}
+
+export function IconHorizonResearch(props: OpticalIconProps) {
+  return (
+    <svg {...BASE} {...props}>
+      <ellipse cx="12" cy="12" rx="9.5" ry="3.4" transform="rotate(-18 12 12)" />
+      <circle cx="12" cy="12" r="4.2" fill="currentColor" fillOpacity="0.16" />
+      <path d="M7.6 10.6a4.8 4.8 0 0 1 8.8 0" strokeOpacity="0.9" />
+    </svg>
+  );
+}
+
+export function IconPrismExperience(props: OpticalIconProps) {
+  return (
+    <svg {...BASE} {...props}>
+      <path d="M12 4L4.2 18.5h15.6L12 4z" />
+      <path d="M2 13.5l6.6-2M15.4 11.5L22 9.2M16.2 13.2L22 13.6M17 15L21.6 18" strokeOpacity="0.72" />
+    </svg>
+  );
+}
+
+export function IconMatrixSkills(props: OpticalIconProps) {
+  return (
+    <svg {...BASE} {...props}>
+      <path d="M4 8.5h16M4 15.5h16M8.5 4v16M15.5 4v16" strokeOpacity="0.55" />
+      <circle cx="8.5" cy="8.5" r="1.6" fill="currentColor" />
+      <circle cx="15.5" cy="15.5" r="1.6" fill="currentColor" />
+    </svg>
+  );
+}
+
+export function IconSignalContact(props: OpticalIconProps) {
+  return (
+    <svg {...BASE} {...props}>
+      <path d="M4 12c0-4.4 3.6-8 8-8s8 3.6 8 8" strokeOpacity="0.5" />
+      <path d="M7.4 12a4.6 4.6 0 0 1 9.2 0" />
+      <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+      <path d="M12 13.5v6.5M8.5 20h7" />
+    </svg>
+  );
+}
+
+/* ── Theme Toggle Optical Icons ── */
+
+export function IconPhotosphereSun(props: OpticalIconProps) {
+  return (
+    <svg {...BASE} {...props}>
+      <circle cx="12" cy="12" r="4.4" />
+      <path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5l1.5 1.5M17 17l1.5 1.5M18.5 5.5L17 7M7 17l-1.5 1.5" />
+    </svg>
+  );
+}
+
+export function IconTerminatorMoon(props: OpticalIconProps) {
+  return (
+    <svg {...BASE} {...props}>
+      <path d="M19.5 14.2A7.8 7.8 0 0 1 9.8 4.5a7.8 7.8 0 1 0 9.7 9.7z" />
+      <circle cx="16.8" cy="6.6" r="0.9" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+/* ── UI Affordance Icons ── */
+
+export function IconOpticalDownload(props: OpticalIconProps) {
+  return (
+    <svg {...BASE} {...props}>
+      <path d="M12 4v11.5M7.4 11.4L12 16l4.6-4.6" />
+      <path d="M5 19.5h14" strokeOpacity="0.72" />
+    </svg>
+  );
+}
+
+export function IconOpticalExpand(props: OpticalIconProps) {
+  return (
+    <svg {...BASE} {...props}>
+      <path d="M14.5 4.5H19.5v5M9.5 19.5H4.5v-5M19.2 4.8L13.5 10.5M4.8 19.2l5.7-5.7" />
+    </svg>
+  );
+}
+
+export function IconOpticalClose(props: OpticalIconProps) {
+  return (
+    <svg {...BASE} {...props}>
+      <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />
+    </svg>
+  );
+}
+
+export function IconOpticalArrow(props: OpticalIconProps) {
+  return (
+    <svg {...BASE} {...props}>
+      <path d="M6.5 17.5L17.5 6.5M9.5 6.5h8v8" />
+    </svg>
+  );
+}
+
+export function IconOpticalDownRight(props: OpticalIconProps) {
+  return (
+    <svg {...BASE} {...props}>
+      <path d="M6.5 6.5l11 11M17.5 9.5v8h-8" />
+    </svg>
+  );
+}
+
+export function IconOpticalCheck(props: OpticalIconProps) {
+  return (
+    <svg {...BASE} {...props}>
+      <path d="M5.5 12.6l4.2 4.2L18.5 7.4" />
+    </svg>
+  );
+}
+
+export function IconOpticalCopy(props: OpticalIconProps) {
+  return (
+    <svg {...BASE} {...props}>
+      <rect x="8.5" y="8.5" width="11" height="11" rx="2.5" />
+      <path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5" strokeOpacity="0.65" />
+    </svg>
+  );
+}
+
+export function IconOpticalExternal(props: OpticalIconProps) {
+  return (
+    <svg {...BASE} {...props}>
+      <path d="M14 4.5h5.5V10M10.5 13.5l9-9" />
+      <path d="M19 14v3.5a2 2 0 0 1-2 2H6.5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2H10" strokeOpacity="0.7" />
+    </svg>
+  );
+}
+
+/* ── Discipline Emblem Icons (for Skills Stage) ── */
+
+export function IconOrbitalCaustic(props: OpticalIconProps) {
+  return (
+    <svg {...BASE} {...props}>
+      <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+      <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(-24 12 12)" />
+      <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(36 12 12)" strokeOpacity="0.58" />
+    </svg>
+  );
+}
+
+export function IconBracketLens(props: OpticalIconProps) {
+  return (
+    <svg {...BASE} {...props}>
+      <path d="M8.5 6.5L4 12l4.5 5.5M15.5 6.5L20 12l-4.5 5.5" />
+      <path d="M13.4 5.5l-2.8 13" strokeOpacity="0.68" />
+    </svg>
+  );
+}
+
+export function IconVernierCaliper(props: OpticalIconProps) {
+  return (
+    <svg {...BASE} {...props}>
+      <path d="M4.5 8h15M4.5 16h15" strokeOpacity="0.55" />
+      <path d="M8 8v8M16 8v8M11 8v3M13 8v3M12 13v3" />
+      <circle cx="12" cy="12" r="1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+/* ── Cohesive Single-Stroke Contact Icons (ready for Stage 6) ── */
+
+export function IconContactMail(props: OpticalIconProps) {
+  return (
+    <svg {...BASE} {...props}>
+      <rect x="3.5" y="6" width="17" height="12" rx="2.6" />
+      <path d="M4.5 7.5L12 13l7.5-5.5" />
+    </svg>
+  );
+}
+
+export function IconContactMessage(props: OpticalIconProps) {
+  return (
+    <svg {...BASE} {...props}>
+      <path d="M20 11.5a7.5 7.5 0 0 1-11.2 6.5L4 19.5l1.6-4.5A7.5 7.5 0 1 1 20 11.5z" />
+      <path d="M9.5 10.5c.8 1.8 2.2 3.2 4 4" strokeOpacity="0.8" />
+    </svg>
+  );
+}
+
+export function IconContactPhone(props: OpticalIconProps) {
+  return (
+    <svg {...BASE} {...props}>
+      <path d="M7.2 4.5l2.6 3.5-1.9 2.2a11.5 11.5 0 0 0 5.9 5.9l2.2-1.9 3.5 2.6-1.4 2.4c-.6.9-1.7 1.3-2.8 1-5.6-1.5-10-5.9-11.5-11.5-.3-1.1.1-2.2 1-2.8l2.4-1.4z" />
+    </svg>
+  );
+}
+
+export function IconContactLinkedIn(props: OpticalIconProps) {
+  return (
+    <svg {...BASE} {...props}>
+      <rect x="4" y="4" width="16" height="16" rx="3.2" strokeOpacity="0.7" />
+      <path d="M8.4 10.8v5.2M8.4 8.2v.1M12 16v-3.2a2 2 0 0 1 4 0V16M12 10.8v5.2" />
+    </svg>
+  );
+}
+
+export function IconContactGitHub(props: OpticalIconProps) {
+  return (
+    <svg {...BASE} {...props}>
+      <path d="M9.5 19.5v-2.6c0-.8.3-1.4.8-1.8-2.6-.3-5.3-1.3-5.3-5.7 0-1.2.4-2.2 1.2-3-.1-.3-.5-1.5.1-3 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.5.2 2.7.1 3 .8.8 1.2 1.8 1.2 3 0 4.4-2.7 5.4-5.3 5.7.5.4.8 1 .8 1.9v2.5" />
+      <path d="M9.5 17c-2.2.7-3.4-.8-4.2-1.8" strokeOpacity="0.75" />
+    </svg>
+  );
+}

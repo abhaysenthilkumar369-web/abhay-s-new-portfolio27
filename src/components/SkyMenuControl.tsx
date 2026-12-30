@@ -293,7 +293,7 @@ export function SkyMenuControl({
 
   const popoverPosition =
     placement === 'top'
-      ? 'top-[calc(100%+12px)] -right-[42px] sm:right-0 origin-top-right'
+      ? 'top-[calc(100%+12px)] right-0 origin-top-right'
       : 'bottom-[calc(100%+14px)] right-0 origin-bottom-right';
 
   const isDark = theme === 'dark';

@@ -1,7 +1,6 @@
 import { MotionConfig } from 'framer-motion';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { About } from './components/About';
-import { AudioAutoplayPrompt } from './components/AudioAutoplayPrompt';
 import { Contact } from './components/Contact';
 import { Experience } from './components/Experience';
 import { Hero } from './components/Hero';
@@ -12,7 +11,6 @@ import { Research } from './components/Research';
 import { Skills } from './components/Skills';
 import { NAV_ITEMS } from './data/portfolio';
 import { useActiveSection } from './hooks/useActiveSection';
-import { useBackgroundAudio } from './hooks/useBackgroundAudio';
 import { useTheme } from './hooks/useTheme';
 
 const SECTION_IDS = NAV_ITEMS.map((item) => item.id);
@@ -21,7 +19,6 @@ export default function App() {
   const { theme, toggleTheme } = useTheme();
   const [showStars, setShowStars] = useState(true);
   const toggleStars = useCallback(() => setShowStars((prev) => !prev), []);
-  const audio = useBackgroundAudio();
   const { activeSection, selectSection } = useActiveSection(SECTION_IDS);
   const progressBarRef = useRef<HTMLDivElement>(null);
 
@@ -93,10 +90,7 @@ export default function App() {
           onToggleTheme={toggleTheme}
           showStars={showStars}
           onToggleStars={toggleStars}
-          audio={audio}
         />
-
-        <AudioAutoplayPrompt audio={audio} />
 
         <main id="main-content" className="relative z-10">
           <Hero theme={theme} onContactClick={() => selectSection('contact')} />

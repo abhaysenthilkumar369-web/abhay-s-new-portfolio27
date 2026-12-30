@@ -8,9 +8,7 @@ import {
 } from 'framer-motion';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { NavSectionId } from '../data/portfolio';
-import type { BackgroundAudioState } from '../hooks/useBackgroundAudio';
 import type { Theme, ThemeToggleOrigin } from '../hooks/useTheme';
-import { AudioControl } from './AudioControl';
 import {
   IconApertureAbout,
   IconHorizonResearch,
@@ -47,7 +45,6 @@ interface LiquidGlassNavProps {
   onToggleTheme: (origin?: ThemeToggleOrigin) => void;
   showStars: boolean;
   onToggleStars: () => void;
-  audio: BackgroundAudioState;
 }
 
 interface TabRect {
@@ -76,10 +73,6 @@ function rubberBand(value: number, min: number, max: number): number {
   return value;
 }
 
-function mapToPrimaryTab(section: NavSectionId): PrimaryTabId {
-  return section;
-}
-
 /**
  * Color palette for the dynamic label state machine:
  * - Approaching / Hover / Dragging over: Vibrant Optical Blue
@@ -104,8 +97,8 @@ function getLabelColor(
 
 /**
  * Minimalist Apple iOS Camera-inspired draggable Liquid Glass pill bar.
- * Features draggable/swipeable lens capsule, velocity stretch, blur-to-sharp
- * optical focus, and exact approaching/settled/leaving label color transitions.
+ * Features draggable/swipeable lens capsule, velocity stretch, GPU-cached
+ * blur-to-sharp optical focus, and approaching/settled/leaving label colors.
  * Renders stacked icon-above-label equal-width tabs on mobile so all 6 tabs
  * align symmetrically with zero clipping down to 320px viewports.
  */
@@ -125,7 +118,11 @@ function LiquidGlassPillTrack({
 
   const trackRef = useRef<HTMLDivElement>(null);
   const contentRefs = useRef<Partial<Record<PrimaryTabId, HTMLSpanElement | null>>>({});
+  const lastFocusStyleRef = useRef<Partial<Record<PrimaryTabId, string>>>({});
   const rectsRef = useRef<TabRect[]>([]);
+  const activeTabRef = useRef<PrimaryTabId>(activeTab);
+  activeTabRef.current = activeTab;
+
   const dragStateRef = useRef<{
     pointerId: number | null;
     startClientX: number;
@@ -162,7 +159,7 @@ function LiquidGlassPillTrack({
     prefersReduced ? [1, 1, 1] : [0.94, 1, 0.94],
   );
 
-  // Real-time GPU-accelerated blur-to-sharp & subtle optical scale as the capsule passes
+  // Real-time GPU-accelerated blur-to-sharp & subtle optical scale with style-write deduplication
   const applyOpticalFocus = useCallback(
     (curX: number, curW: number) => {
       const rects = rectsRef.current;
@@ -173,18 +170,28 @@ function LiquidGlassPillTrack({
       for (const r of rects) {
         const el = contentRefs.current[r.id];
         if (!el) continue;
+
+        if (prefersReduced) {
+          if (lastFocusStyleRef.current[r.id] !== 'reduced') {
+            el.style.transform = 'none';
+            el.style.filter = 'none';
+            lastFocusStyleRef.current[r.id] = 'reduced';
+          }
+          continue;
+        }
+
         const dist = Math.abs(lensCenter - r.cx);
         const focus = Math.max(0, 1 - dist / spread);
         const eased = focus * focus * (3 - 2 * focus);
+        const scale = (compact ? 0.96 + eased * 0.05 : 0.96 + eased * 0.065).toFixed(3);
+        const blurPx = (1 - eased) * (compact ? 0.3 : 0.5);
+        const filterStr = blurPx > 0.08 ? `blur(${blurPx.toFixed(2)}px)` : 'none';
+        const sig = `${scale}|${filterStr}`;
 
-        if (prefersReduced) {
-          el.style.transform = 'none';
-          el.style.filter = 'none';
-        } else {
-          const scale = compact ? 0.96 + eased * 0.05 : 0.96 + eased * 0.065;
-          const blurPx = (1 - eased) * (compact ? 0.35 : 0.55);
-          el.style.transform = `translate3d(0, 0, 0) scale(${scale.toFixed(3)})`;
-          el.style.filter = blurPx > 0.08 ? `blur(${blurPx.toFixed(2)}px)` : 'none';
+        if (lastFocusStyleRef.current[r.id] !== sig) {
+          el.style.transform = `translate3d(0, 0, 0) scale(${scale})`;
+          el.style.filter = filterStr;
+          lastFocusStyleRef.current[r.id] = sig;
         }
       }
     },
@@ -221,22 +228,9 @@ function LiquidGlassPillTrack({
     };
   }, []);
 
-  const measure = useCallback(
-    (snap = false) => {
-      const container = trackRef.current;
-      if (!container) return;
-      const baseLeft = container.getBoundingClientRect().left;
-      const next: TabRect[] = [];
-      container.querySelectorAll<HTMLButtonElement>('[data-tab-id]').forEach((btn) => {
-        const id = btn.dataset.tabId as PrimaryTabId | undefined;
-        if (!id) return;
-        const r = btn.getBoundingClientRect();
-        const x = r.left - baseLeft;
-        next.push({ id, x, w: r.width, cx: x + r.width * 0.5 });
-      });
-      rectsRef.current = next;
-
-      const target = next.find((t) => t.id === activeTab) ?? next[0];
+  const moveCapsuleTo = useCallback(
+    (id: PrimaryTabId, snap = false) => {
+      const target = rectsRef.current.find((t) => t.id === id) ?? rectsRef.current[0];
       if (!target) return;
 
       if (snap || !readyRef.current || prefersReduced) {
@@ -253,12 +247,37 @@ function LiquidGlassPillTrack({
         rawW.set(target.w);
       }
     },
-    [activeTab, applyOpticalFocus, prefersReduced, rawW, rawX, springW, springX],
+    [applyOpticalFocus, prefersReduced, rawW, rawX, springW, springX],
   );
 
+  const measure = useCallback(
+    (snap = false) => {
+      const container = trackRef.current;
+      if (!container) return;
+      const baseLeft = container.getBoundingClientRect().left;
+      const next: TabRect[] = [];
+      container.querySelectorAll<HTMLButtonElement>('[data-tab-id]').forEach((btn) => {
+        const id = btn.dataset.tabId as PrimaryTabId | undefined;
+        if (!id) return;
+        const r = btn.getBoundingClientRect();
+        const x = r.left - baseLeft;
+        next.push({ id, x, w: r.width, cx: x + r.width * 0.5 });
+      });
+      if (next.length === 0) return;
+      rectsRef.current = next;
+      moveCapsuleTo(activeTabRef.current, snap);
+    },
+    [moveCapsuleTo],
+  );
+
+  // Measure once on mount; on subsequent activeTab changes reuse cached rects (zero reflow)
   useLayoutEffect(() => {
-    measure(!readyRef.current);
-  }, [activeTab, measure]);
+    if (!readyRef.current || rectsRef.current.length === 0) {
+      measure(true);
+    } else {
+      moveCapsuleTo(activeTab, false);
+    }
+  }, [activeTab, measure, moveCapsuleTo]);
 
   // Detect spring settle precisely to shift approaching vibrant blue -> crisp resting neutral
   useEffect(() => {
@@ -271,8 +290,8 @@ function LiquidGlassPillTrack({
       const close = Math.abs(curX - targetRect.x) < 1.2;
       const slow = Math.abs(xVel.get()) < 16;
       if (close && slow && !dragging) {
-        setIsSettled(true);
-        setApproachingId(null);
+        setIsSettled((prev) => (prev ? prev : true));
+        setApproachingId((prev) => (prev === null ? prev : null));
       }
     };
 
@@ -555,10 +574,8 @@ export function LiquidGlassNav({
   onToggleTheme,
   showStars,
   onToggleStars,
-  audio,
 }: LiquidGlassNavProps) {
   const prefersReduced = useReducedMotion();
-  const activeTab = mapToPrimaryTab(activeSection);
 
   return (
     <>
@@ -574,7 +591,7 @@ export function LiquidGlassNav({
           <span className="lens-refract-ring" aria-hidden="true" />
 
           <LiquidGlassPillTrack
-            activeTab={activeTab}
+            activeTab={activeSection}
             onSelectTab={onSelect}
             theme={theme}
           />
@@ -584,7 +601,7 @@ export function LiquidGlassNav({
             className="mx-2 h-5 w-px bg-[var(--border-subtle)]"
           />
 
-          {/* Theme Toggle + Constellation Sky Menu + Ambient Audio Control */}
+          {/* Theme Toggle + Constellation Sky Menu */}
           <div className="relative z-10 flex items-center gap-1.5 pr-0.5">
             <ThemeToggle theme={theme} onToggle={onToggleTheme} />
             <SkyMenuControl
@@ -594,7 +611,6 @@ export function LiquidGlassNav({
               onToggleStars={onToggleStars}
               placement="bottom"
             />
-            <AudioControl audio={audio} placement="bottom" />
           </div>
         </motion.nav>
       </div>
@@ -630,7 +646,6 @@ export function LiquidGlassNav({
             placement="top"
             className="h-9 w-9"
           />
-          <AudioControl audio={audio} placement="top" className="h-9 w-9" />
         </motion.div>
       </header>
 
@@ -646,7 +661,7 @@ export function LiquidGlassNav({
           <span className="lens-refract-ring" aria-hidden="true" />
 
           <LiquidGlassPillTrack
-            activeTab={activeTab}
+            activeTab={activeSection}
             onSelectTab={onSelect}
             theme={theme}
             compact
